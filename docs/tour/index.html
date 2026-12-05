@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CreditLab · product tour</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<style>
+  :root { --ink:#161616; --ink2:#585858; --ink3:#8A8A8A; --rule:#E7E7E7; --red:#C8102E; --paper:#FFFFFF; --bg:#F6F6F4; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  header { background:var(--paper); border-bottom:1px solid var(--rule); }
+  .bar { max-width:1180px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; gap:12px; }
+  .bar img { width:28px; height:28px; }
+  .bar b { font-family:Georgia, "Times New Roman", serif; font-size:21px; }
+  .bar span { color:var(--ink3); font-size:13px; margin-left:auto; }
+  main { max-width:1180px; margin:0 auto; padding:24px; }
+  .note { font-size:13px; color:var(--ink2); border-left:3px solid var(--red); padding:6px 12px; background:var(--paper); margin:0 0 20px; }
+  .slide { display:none; background:var(--paper); border:1px solid var(--rule); }
+  .slide.on { display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); }
+  .text { padding:28px 28px 24px; border-right:1px solid var(--rule); }
+  .kicker { color:var(--red); font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  h1, h2 { font-family:Georgia, "Times New Roman", serif; font-weight:700; line-height:1.2; }
+  h2 { font-size:28px; margin:8px 0 14px; }
+  .text p { margin:0 0 12px; color:var(--ink); }
+  .text .src { color:var(--ink3); font-size:13px; }
+  .big { font-family:Georgia, serif; font-size:40px; line-height:1.1; margin:6px 0 2px; }
+  .big + small { color:var(--ink2); display:block; margin-bottom:12px; }
+  .pic { padding:16px; display:flex; align-items:flex-start; justify-content:center; background:#FBFBFA; }
+  .pic img { width:100%; height:auto; border:1px solid var(--rule); background:#fff; }
+  nav.ctl { display:flex; align-items:center; gap:10px; margin:16px 0; }
+  nav.ctl button { font:inherit; white-space:nowrap; padding:8px 16px; border:1px solid var(--ink); background:var(--paper); cursor:pointer; }
+  nav.ctl button:hover { background:var(--ink); color:#fff; }
+  nav.ctl button:focus-visible, .dots button:focus-visible { outline:3px solid var(--red); outline-offset:2px; }
+  .dots { display:flex; gap:6px; margin-left:auto; flex-wrap:wrap; }
+  .dots button { width:30px; height:30px; padding:0; display:grid; place-items:center; border:1px solid var(--rule); background:var(--paper); cursor:pointer; font-size:12px; }
+  .dots button[aria-current="true"] { background:var(--red); border-color:var(--red); color:#fff; }
+  footer { max-width:1180px; margin:0 auto; padding:8px 24px 40px; font-size:13px; color:var(--ink3); }
+  footer a { color:var(--ink2); }
+  @media (max-width: 860px) { .slide.on { grid-template-columns:1fr; } .text { border-right:none; border-bottom:1px solid var(--rule); } }
+</style>
+</head>
+<body>
+<header><div class="bar"><img src="../assets/icon.svg" alt=""><b>CreditLab</b><span>Credit Risk Intelligence &amp; Portfolio Stress Testing</span></div></header>
+<main>
+  <p class="note">Static screenshot tour of the dashboard running on the committed demo snapshot. It is not the live
+    application: run <code>make demo</code> to explore it. Independent research on public 2005 data, not a lending
+    system. Money figures are hypothetical; only default probabilities are estimated from data.</p>
+
+  <section class="slide on" aria-label="1 of 8">
+    <div class="text">
+      <div class="kicker">1 · The problem</div>
+      <h2>Two questions about credit risk</h2>
+      <p>How well can six months of repayment history predict whether a credit-card account misses its next payment?</p>
+      <p>And when those predictions are turned into portfolio loss estimates, how much of the answer comes from the data,
+        and how much from assumptions the data cannot check?</p>
+      <p class="src">Overview page. Every number on it is tagged observed, estimated, hypothetical or simulated.</p>
+    </div>
+    <div class="pic"><img src="../assets/screenshots/overview.png" alt="Overview page with headline results"></div>
+  </section>
+
+  <section class="slide" aria-label="2 of 8">
+    <div class="text">
+      <div class="kicker">2 · The dataset</div>
+      <h2>30,000 cardholders, Taiwan, 2005</h2>
+      <div class="big">22.1%</div><small>missed the October 2005 payment</small>
+      <p>Six monthly statements per account (April to September): repayment status, bills, payments and credit limit.
+        The public UCI dataset is split 60/20/20 into training, validation and test sets.</p>
+      <p>The target is a missed payment, not a write-off, and there is one outcome month. Those two facts limit every
+        money figure in the project.</p>
+      <p class="src">Portfolio page: cohort explorer on the 6,000 test accounts.</p>
+    </div>
+    <div class="pic"><img src="../assets/screenshots/portfolio.png" alt="Portfolio cohort explorer"></div>
+  </section>
+
+  <section class="slide" aria-label="3 of 8">
+    <div class="text">
+      <div class="kicker">3 · What the models predict</div>
+      <h2>A probability of default per account</h2>
+      <div class="big">0.790</div><small>test ROC-AUC, XGBoost (95% CI 0.777–0.804)</small>
+      <p>Logistic regression reaches 0.780. The paired difference, +0.010 (CI +0.004 to +0.016), is real but small, and
+        KS slightly favours logistic regression (0.437 vs 0.433).</p>
+      <p>Every choice (model, variant, threshold) was frozen on the validation split before the test split was scored.</p>
+      <p class="src">Models page: discrimination, calibration, subgroups and SHAP explanations.</p>
+    </div>
+    <div class="pic"><img src="../assets/screenshots/models.png" alt="Models page with ROC and precision-recall curves"></div>
+  </section>
+
+  <section class="slide" aria-label="4 of 8">
+    <div class="text">
+      <div class="kicker">4 · Statistical validation</div>
+      <h2>Tested against simple rules, not just chance</h2>
+      <p>Keeping the lowest-risk 57.9% of test accounts, the model's cohort has a 9.9% default rate (CI 9.0–11.0%)
+        against 22.1% for random selection.</p>
+      <p>The fairer comparison is a one-line repayment-history rule: the model is 2.4 points better (CI 1.7–3.0). At equal
+        retention, XGBoost and logistic regression are indistinguishable.</p>
+      <p>Calibration holds for this sample (slope 1.04), and across 30 repeated splits XGBoost's AUC edge was positive
+        every time. PDs run slightly low for men and high for women (under 2 points), although sex is not an input.</p>
+      <p class="src">Policy page: matched-retention comparison with exact tie handling.</p>
+    </div>
+    <div class="pic"><img src="../assets/screenshots/policy.png" alt="Policy page retention curves"></div>
+  </section>
+
+  <section class="slide" aria-label="5 of 8">
+    <div class="text">
+      <div class="kicker">5 · Correlated defaults</div>
+      <h2>Same PDs, same average, very different tails</h2>
+      <div class="big">74.8M → 114.6M</div><small>99% VaR, independent vs correlated (ρ = 0.04), NTD, hypothetical</small>
+      <p>Expected loss stays at 69.9M either way. A small common factor makes bad months cluster: the loss standard
+        deviation grows eightfold and the 99% VaR by 53%.</p>
+      <p>With correlation, low-PD accounts carry far more of the tail than of the average loss.</p>
+      <p class="src">Risk page; noise-free one-factor reference 114.8M.</p>
+    </div>
+    <div class="pic"><img src="../assets/finding-dependence.svg" alt="Loss distributions with independent and correlated defaults"></div>
+  </section>
+
+  <section class="slide" aria-label="6 of 8">
+    <div class="text">
+      <div class="kicker">6 · Stress testing lab</div>
+      <h2>Change the assumptions, watch the tail move</h2>
+      <p>Set the default-odds multiplier, loss given default, exposure, cure rate, correlation, confidence level, paths and
+        seed. Baseline and scenario share random numbers, so the difference is the assumption, not noise.</p>
+      <p>Example (demo snapshot, 10,000 months, seed 20051001): default odds ×1.5 raises the 99% VaR from 114.2M to
+        140.9M (+23%), with a Monte Carlo standard error of 1.05M.</p>
+      <p class="src">Stress Lab page, live run.</p>
+    </div>
+    <div class="pic"><img src="../assets/screenshots/stress-lab.png" alt="Stress Lab live run with loss distributions"></div>
+  </section>
+
+  <section class="slide" aria-label="7 of 8">
+    <div class="text">
+      <div class="kicker">7 · The uncertainty research</div>
+      <h2>What actually moves the tail?</h2>
+      <div class="big">36.1M vs 5.8M vs 2.3M</div><small>range of the 99% VaR from correlation (0.02–0.08), model re-estimation, and Monte Carlo error</small>
+      <p>A plausible range of the correlation assumption moves the 99% VaR about six times more than re-estimating the
+        model on 200 bootstrap samples, and about 16 times more than simulation error.</p>
+      <p>A better model or more simulation paths would barely change the tail. The unobserved loss parameters decide it.</p>
+      <p class="src">Uncertainty page; post-hoc study.</p>
+    </div>
+    <div class="pic"><img src="../assets/finding-uncertainty-sources.svg" alt="Range of the 99% VaR by source of uncertainty"></div>
+  </section>
+
+  <section class="slide" aria-label="8 of 8">
+    <div class="text">
+      <div class="kicker">8 · Practical limitations</div>
+      <h2>What this does not show</h2>
+      <p>The target is a missed payment, not a charge-off, so loss given default and cures are assumptions. One period
+        and random splits mean no out-of-time test and no way to estimate correlation.</p>
+      <p>The sample is existing accounts of one bank in 2005, with a 22% default rate. The test split was viewed once
+        before a disclosed rule change. Nothing here is a lending decision.</p>
+      <p class="src">Data &amp; Method page; <a href="../LIMITATIONS.md">LIMITATIONS.md</a>.</p>
+    </div>
+    <div class="pic"><img src="../assets/screenshots/method.png" alt="Limitations section of the Data and Method page"></div>
+  </section>
+
+  <nav class="ctl" aria-label="Tour controls">
+    <button id="prev" type="button">← Previous</button>
+    <button id="next" type="button">Next →</button>
+    <div class="dots" id="dots" role="tablist" aria-label="Slides"></div>
+  </nav>
+</main>
+<footer>
+  CreditLab · <a href="../../README.md">README</a> · <a href="../VALIDATION_REPORT.md">Validation report</a> ·
+  <a href="DEMO_SCRIPT.md">Demo script</a> · Data: Yeh (2009), UCI Machine Learning Repository, CC BY 4.0. Use ← and → to move between slides.
+</footer>
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  const dots = document.getElementById("dots");
+  let i = 0;
+  slides.forEach((_, k) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = k + 1; b.setAttribute("aria-label", "Slide " + (k + 1));
+    b.addEventListener("click", () => show(k));
+    dots.appendChild(b);
+  });
+  function show(k) {
+    i = (k + slides.length) % slides.length;
+    slides.forEach((s, j) => s.classList.toggle("on", j === i));
+    [...dots.children].forEach((d, j) => d.setAttribute("aria-current", j === i ? "true" : "false"));
+  }
+  document.getElementById("prev").addEventListener("click", () => show(i - 1));
+  document.getElementById("next").addEventListener("click", () => show(i + 1));
+  document.addEventListener("keydown", e => { if (e.key === "ArrowRight") show(i + 1); if (e.key === "ArrowLeft") show(i - 1); });
+  show(0);
+</script>
+</body>
+</html>

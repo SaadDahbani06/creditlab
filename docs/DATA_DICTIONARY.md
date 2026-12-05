@@ -100,3 +100,20 @@ Excluded: `ID`; `SEX, AGE, MARRIAGE` (sensitive); `EDUCATION` (proxy concern).
 | `data/processed/accounts.parquet` | Semantic names + engineered features + `split` |
 | `data/processed/splits.csv` | `ID → split` (train / validation / test) |
 | `data/processed/creditlab.duckdb` | DuckDB database (`accounts` table, `train_accounts` view) |
+| `data/processed/creditlab_warehouse.duckdb` | v2 star schema (11 tables); grain, keys and row counts in `docs/DATA.md` |
+| `demo/snapshot/` | committed aggregates and anonymised portfolio vectors (`docs/DATA.md`) |
+| `powerbi/data/*.csv` | aggregate Power BI star schema (`powerbi/MODEL.md`) |
+
+## v2 aggregate fields (portfolio cube, Power BI `FactPortfolioCell`)
+
+Grain: PD band × September repayment status × utilization band × credit-limit band, test split.
+
+| Field | Meaning | Kind |
+|---|---|---|
+| `accounts`, `observed_defaults` | counts in the cell | observed |
+| `pd_sum` | Σ PD (primary model, out of sample) | estimated |
+| `limit_ntd`, `drawn_ntd`, `undrawn_ntd` | Σ limit, Σ max(September bill, 0), Σ max(limit − drawn, 0) | observed |
+| `pd_drawn_sum`, `pd_undrawn_sum` | Σ PD × drawn, Σ PD × undrawn | estimated |
+| `ead_ntd` | Σ (drawn + CCF × undrawn), CCF 0.50 | HYPOTHETICAL |
+| `pd_ead_sum` | Σ PD × EAD | HYPOTHETICAL |
+| `expected_loss_ntd` | Σ PD × LGD × EAD, LGD 0.60 = LGD × (`pd_drawn_sum` + CCF × `pd_undrawn_sum`) | HYPOTHETICAL |

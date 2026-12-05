@@ -1,0 +1,18 @@
+{
+  "status": "post-hoc exploratory (decision D27): describes frozen models or protocol variability; selects nothing; the test split was already inspected in v1 and is not independent",
+  "split": "validation",
+  "model": "xgboost_raw",
+  "additivity_max_abs_error": 2.1457672119140625e-06,
+  "n_bootstrap_refits": 10,
+  "spearman_rank_corr_mean": 0.9468527640941433,
+  "spearman_rank_corr_min": 0.9173508483853311,
+  "top5_overlap_mean": 4.0,
+  "top5_reference": [
+    "PAY_0",
+    "N_MONTHS_DELAYED",
+    "MAX_DELAY",
+    "BILL_AMT1",
+    "PAY_AMT2"
+  ],
+  "note": "SHAP values describe the model's use of correlated inputs; they are not causal effects, and credit is split arbitrarily among highly correlated features."
+}

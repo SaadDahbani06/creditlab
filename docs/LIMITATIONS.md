@@ -32,10 +32,20 @@
 - Hyperparameter search is a finite random/grid search. Better configurations may exist.
 - Calibration was verified on validation and test from the same period. Calibration can drift
   when the population or economy changes.
+- Calibrators were fitted on out-of-fold predictions of models trained on 80% of the training
+  data, then applied to models refitted on all of it. This may understate what recalibration
+  could achieve; no recalibration showed a validation gain distinguishable from zero.
+- The test split was displayed once in v1 before a disclosed rule change (D9) and is reported as
+  a historical test split, not as untouched. Only the frozen models are scored on it from v2 on
+  (D25).
+- Subgroup calibration differs slightly but significantly by sex (PDs 1.8 points too low for men,
+  1.2 points too high for women on test) and more for small groups with undocumented codes.
 
 ## Risk engine and simulation
 
-- PD estimation error is not propagated into VaR/ES. The simulated tails treat PDs as exact.
+- The simulated tails treat PDs as exact. PD estimation error is measured separately (bootstrap
+  and re-tuned refits move the baseline 99% VaR within a range about 6M NTD wide, against 36M for
+  ρ between 0.02 and 0.08) rather than propagated into every result.
 - The one-factor Gaussian copula has no tail dependence. It understates joint extreme defaults
   compared with, for example, t-copulas, and a single ρ for all accounts is a strong
   simplification.
@@ -44,7 +54,11 @@
 - Stress multipliers are assumed, not estimated from any macroeconomic link (none is available
   for 2005). The scenarios are what-if calculations.
 - Monte Carlo VaR/ES carry simulation error. Batch-means standard errors are reported; they are
-  approximate.
+  approximate. The v1 configured scenarios use plain sampling and sit slightly below the
+  noise-free reference for ρ > 0; the Stress Lab uses stratified factor sampling, about three
+  times more accurate for the same number of paths (D26).
+- The cure rate is a deterministic expected share, not a stochastic roll-to-loss process, and it
+  scales every money figure proportionally.
 
 ## Decision policies
 
@@ -66,6 +80,18 @@
 - **Legal and regulatory.** Real credit decisions are subject to fair-lending, consumer-protection,
   model-risk-management and explainability requirements in the relevant jurisdiction, none of
   which this project addresses.
+
+## Engineering scope
+
+- The dashboard, API and Docker image run locally. Nothing is deployed, and the Docker image and CI
+  workflows have not been executed (Docker is not installed on the development machine; CI needs a
+  push).
+- The Power BI report is a build package (data, Power Query, DAX, theme, specification and an
+  HTML preview). The `.pbix` must be built in Power BI Desktop by following
+  `powerbi/BUILD_GUIDE.md`.
+- The demo snapshot supports every dashboard page and live stress runs, but not the pipeline
+  stages that need account-level features (training, SHAP, refits).
+- The API has no authentication or rate limiting (`docs/SECURITY.md`).
 
 ## What real deployment would require
 

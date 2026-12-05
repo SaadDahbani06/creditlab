@@ -1,0 +1,4 @@
+split,accounts,observed_defaults,observed_default_rate,share_of_accounts
+train,18000,3982.0,0.2212,0.6
+validation,6000,1327.0,0.2212,0.2
+test,6000,1327.0,0.2212,0.2

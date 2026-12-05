@@ -23,14 +23,23 @@ artifacts/metrics/*
 artifacts/figures/*
 artifacts/predictions/*
 artifacts/_fast/
+artifacts/warehouse/
+artifacts/browser/
+artifacts/reports/
 !artifacts/**/.gitkeep
+*.duckdb
+*.duckdb.wal
+demo/snapshot.tmp/
 
 # OS / editor
 .DS_Store
 .vscode/
 .idea/
 
-# Personal career material (never commit)
-docs/RESUME_RECOMMENDATIONS.md
-*resume*.docx
-*Resume*.docx
+# Local, non-research files (never commit)
+local/
+*.private.md
+creditlab-private/
+.env
+.env.*
+*.docx

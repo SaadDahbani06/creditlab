@@ -1,4 +1,4 @@
-"""Methodology & limitations: data, models, maths, validation, reproducibility, caveats."""
+"""Data, methodology, provenance and limitations."""
 
 from __future__ import annotations
 
@@ -7,128 +7,117 @@ import streamlit as st
 from creditlab.reporting import dashboard as d
 from creditlab.utils.config import PROJECT_ROOT
 
-cfg = d.config()
+src = d.source()
+REPO = "https://github.com/SaadDahbani06/creditlab/blob/main/"
 d.page_header(
-    "Methodology & limitations",
-    "How the results were produced, and what they cannot show",
-    "A compact technical summary. The full derivations, decision log and independent review are in "
-    "the project documents linked at the bottom of this page.")
+    "Data and methodology",
+    "Where every number comes from",
+    "Dataset provenance and validation, the training and evaluation protocol, the analytical "
+    "warehouse, run provenance, and the limitations that bound every conclusion.")
+d.mode_banner(src)
 
-st.header("Data", anchor=False)
+st.header("Dataset", anchor=False)
+d.evidence("observed")
+val = src.json("metrics/data_validation.json") if src.exists("metrics/data_validation.json") else None
 st.markdown(
-    "UCI dataset 350, *Default of Credit Card Clients* (Yeh, 2009; CC BY 4.0): 30,000 existing "
-    "cardholders of one Taiwanese bank, with six months of history (April–September 2005) and an "
-    "observed label for default on the October payment. The raw file is stored read-only and "
-    "hash-verified. Undocumented status codes (−2 and 0, two-thirds of month-records) are kept as "
-    "observed categories rather than reinterpreted. Sex, age, marital status and education are "
-    "excluded from the models and used only for an aggregate audit.")
-
-st.header("Models and validation", anchor=False)
-st.markdown(
-    "- **Split:** stratified 60/20/20 by client (18,000 / 6,000 / 6,000), fixed seed. All accounts "
-    "share one observation window, so this measures generalisation to other clients of the same "
-    "period, not to later periods.\n"
-    "- **Models:** base-rate baseline; L2 logistic regression (one-hot status codes, signed-log "
-    "amounts); XGBoost (randomized search over depth, learning rate, trees, regularisation). "
-    "All preprocessing is fitted inside scikit-learn pipelines on training folds only.\n"
-    "- **Selection:** 5-fold training cross-validation on log loss; calibration variant and "
-    "primary model chosen on validation; test split scored afterwards with leakage checks "
-    "(training-ID hash, split disjointness).\n"
-    "- **Uncertainty in metrics:** 1,000-replicate bootstrap on the test split; paired bootstrap "
-    "for the model difference.")
-
-st.header("Portfolio loss model", anchor=False)
-st.markdown("For account $i$ with probability of default $p_i$, assumed loss-given-default "
-            "$\\mathrm{LGD}$ and exposure $\\mathrm{EAD}_i$, one-month expected loss is")
-st.latex(r"\mathrm{EL}=\sum_i p_i\,\mathrm{LGD}\,\mathrm{EAD}_i ,\qquad "
-         r"\mathrm{EAD}_i=B_i+\mathrm{CCF}\,(\mathrm{Limit}_i-B_i)^+ .")
-st.markdown("Defaults are simulated with a one-factor Gaussian model. Account $i$ defaults when")
-st.latex(r"\sqrt{\rho}\,F+\sqrt{1-\rho}\,\varepsilon_i<\Phi^{-1}(p_i),\qquad F,\varepsilon_i"
-         r"\overset{iid}{\sim}N(0,1).")
-st.markdown(
-    "Every marginal PD is preserved for any $\\rho$, so correlation changes how defaults cluster "
-    "but not expected loss. Conditional on $F$ defaults are independent; a bad draw of $F$ raises "
-    "every account's PD at once, which is what fattens the tail. VaR is the empirical "
-    "$\\alpha$-quantile of simulated losses and Expected Shortfall the tie-correct tail mean")
-st.latex(r"\mathrm{ES}_\alpha=\mathrm{VaR}_\alpha+\frac{1}{n(1-\alpha)}\sum_{s=1}^{n}"
-         r"\big(L_s-\mathrm{VaR}_\alpha\big)^+ .")
-
-st.header("Research extension: PD estimation uncertainty", anchor=False)
-st.markdown(
-    "Fixed-PD risk numbers treat $\\hat p$ as exact. The extension refits the frozen model "
-    "specification on $B$ bootstrap resamples of the training split, giving PD vectors "
-    "$p^{(1)},\\dots,p^{(B)}$ for the same test portfolio, and simulates each one with the same "
-    "random draws (common random numbers). Two summaries follow:")
-st.latex(r"\text{spread of } \mathrm{VaR}_\alpha\big(p^{(b)}\big)\ \text{across } b"
-         r"\qquad\text{and}\qquad F_{\text{mix}}(\ell)=\frac1B\sum_{b=1}^{B}"
-         r"P\big(L\le \ell\,\big|\,p^{(b)}\big).")
-st.markdown("The law of total variance separates the two sources of uncertainty:")
-st.latex(r"\operatorname{Var}(L)=\underbrace{\mathbb{E}_b\!\left[\operatorname{Var}(L\mid p^{(b)})"
-         r"\right]}_{\text{default randomness}}+\underbrace{\operatorname{Var}_b\!\left("
-         r"\mathbb{E}[L\mid p^{(b)}]\right)}_{\text{PD estimation}} .")
-st.markdown(
-    "Bootstrapping clients captures sampling variability of the training data only. It does not "
-    "address distribution shift to later periods, variables the dataset does not contain, the "
-    "selection of who became a cardholder, or economic conditions absent from 2005. The bootstrap, "
-    "Monte Carlo simulation and the Gaussian copula are established methods; the contribution here "
-    "is an empirical investigation that applies them to this dataset.")
-
-st.header("Validation status and reproducibility", anchor=False)
-st.markdown(
-    "- **Original evaluation (frozen).** All choices were made on validation before the test split "
-    "was scored. One disclosed deviation: test metrics were displayed before the calibration rule "
-    "was tightened (decision D9). The change did not alter the primary model or any test number. "
-    "Original outputs are frozen with SHA-256 checksums in `results/baseline_v1/`.\n"
-    "- **Post-hoc analyses.** The independent review and the uncertainty extension were carried "
-    "out after the test results were known. They reuse the same data and are exploratory.\n"
-    "- **No independent validation.** No new, untouched dataset exists for this project; a strong "
-    "claim of generalisation would need one.\n"
-    "- **Reproducibility.** One master seed with named sub-seeds; a full re-run reproduced every "
-    "saved output byte for byte on the original machine.")
-man_path = cfg.artifacts / "metrics" / "run_manifest.json"
-if man_path.exists():
-    man = d.read(cfg, "metrics/run_manifest.json")
-    env = man["environment"]
-    d.table(["Run provenance", ""], [
-        ["Master seed", str(man["seed"])],
-        ["Config fingerprint", man["config_fingerprint"]],
-        ["Code version (git)", (env.get("git_commit") or "not recorded")[:12]],
-        ["Python / scikit-learn / XGBoost", f"{env['python']} / {env['packages'].get('scikit-learn')}"
-         f" / {env['packages'].get('xgboost')}"],
+    "**Default of Credit Card Clients** (Yeh, 2009), UCI Machine Learning Repository, "
+    "[doi:10.24432/C55S3H](https://doi.org/10.24432/C55S3H), licensed CC BY 4.0. 30,000 cardholders of a "
+    "Taiwanese bank; six monthly records (April to September 2005) of repayment status, statement balance and "
+    "payment amount; target: default on the October 2005 payment. It is not a modern or US portfolio, a "
+    "longitudinal loan-performance record or a live monitoring feed.")
+if val:
+    d.table(["Validation check", "Result"], [
+        ["Rows × columns", f"{val['rows']:,} × {val['columns']}"],
+        ["Missing values", f"{val['missing_values']}"],
+        ["Unique account IDs", "yes" if val["id_unique"] else "no"],
+        ["Default rate", d.pct(val["default_rate"], 2)],
+        ["Undocumented repayment codes (−2, 0)", "present; kept as observed categories (D7)"],
+        ["Undocumented EDUCATION / MARRIAGE codes",
+         f"{sum(val['undocumented_education'].values()):,} / {sum(val['undocumented_marriage'].values()):,} rows"],
+        ["Accounts with a negative statement balance", f"{val['accounts_with_any_negative_bill']:,}"],
+        ["Accounts with a balance above the limit", f"{val['accounts_with_any_bill_over_limit']:,}"],
+        ["Rows in duplicate feature vectors", f"{val['rows_in_duplicate_feature_groups']:,}"],
     ])
-st.code("source .venv/bin/activate\n"
-        "creditlab all --skip-fetch      # prepare → train → evaluate → simulate → policy → "
-        "uncertainty → report\n"
-        "pytest && ruff check .\n"
-        "streamlit run app/streamlit_app.py", language="bash")
+if src.exists("metrics/split_summary.json"):
+    sp = src.json("metrics/split_summary.json")
+    d.table(["Split", "Accounts", "Defaults", "Default rate"],
+            [[r["split"], f"{r['n']:,}", f"{r['defaults']:,}", d.pct(r["default_rate"], 2)] for r in sp])
+    st.caption("Stratified random 60/20/20 split by client. Not a chronological backtest: every split covers the "
+               "same months.")
+
+st.header("Protocol", anchor=False)
+d.steps([
+    ("Train", "Hyperparameters chosen by 5-fold cross-validation on the training split, scored by log loss. "
+     "Fitted preprocessing lives inside the pipelines, so validation and test rows never inform it."),
+    ("Select on validation", "Calibration variant, primary model and classification thresholds are chosen on "
+     "validation and written to selection.json before the test split is loaded."),
+    ("Score test once", "Only the frozen models and a base-rate baseline are scored on test (D25). Test metrics "
+     "were viewed once in v1 before the disclosed D9 rule change, so the split is not called untouched."),
+    ("Label post-hoc work", "Studies added later (uncertainty extension, v2 studies) describe frozen models or "
+     "protocol variability and select nothing (D21, D27). No independent external data exist."),
+])
+
+st.header("Analytical warehouse", anchor=False)
+st.markdown(
+    "A DuckDB star schema with documented grain and enforced keys: dimensions for accounts, frozen models, PD "
+    "bands, scenarios and runs; facts for account performance, model predictions, exposures, model metrics, "
+    "scenario results and segment tail contributions. It is rebuilt atomically (a failed build leaves the "
+    "previous one untouched) and read only through read-only connections.")
+if src.exists("metrics/reconciliation.json"):
+    rec = src.json("metrics/reconciliation.json")
+    st.markdown(f"**SQL ↔ Python reconciliation:** {rec['n_checks'] - rec['n_failed']} of {rec['n_checks']} checks "
+                "pass (split sizes, decile rates, expected-loss totals and formula, concentration, exposure-weighted "
+                "PD, model metrics, scenario VaR, Euler contributions).")
+sql_file = PROJECT_ROOT / "sql" / "warehouse_analysis.sql"
+if sql_file.exists():
+    with st.expander("Example query: risk deciles of the test portfolio (window functions, NTILE)"):
+        text = sql_file.read_text()
+        start = text.find("-- name: q05_risk_deciles_primary")
+        end = text.find("-- name: q06", start)
+        st.code(text[start:end].strip(), language="sql")
+if src.exists("metrics/warehouse_sql/q13_data_quality_reconciliation.csv"):
+    q = src.csv("metrics/warehouse_sql/q13_data_quality_reconciliation.csv")
+    with st.expander("Data-quality reconciliation query output"):
+        st.dataframe(q, hide_index=True, width="stretch")
+
+st.header("Run provenance", anchor=False)
+prov = []
+if src.exists("manifest.json"):
+    m = src.json("manifest.json")
+    prov = [["Data source", "demo snapshot"], ["Snapshot created (UTC)", m.get("created_utc", "?")],
+            ["Code commit", (m.get("git_commit") or "not recorded")[:12]],
+            ["Uncommitted changes at export", str(m.get("git_dirty"))],
+            ["Config fingerprint", m.get("config_fingerprint", "?")], ["Master seed", str(m.get("seed", "?"))],
+            ["Files (SHA-256 recorded)", f"{len(m.get('sha256', {}))}"]]
+elif src.exists("metrics/run_manifest.json"):
+    m = src.json("metrics/run_manifest.json")
+    env = m.get("environment", {})
+    stages = m.get("stages", {})
+    prov = [["Data source", "research artifacts"], ["Code commit", (env.get("git_commit") or "not recorded")[:12]],
+            ["Uncommitted changes", str(env.get("git_dirty"))], ["Config fingerprint", m.get("config_fingerprint", "?")],
+            ["Master seed", str(m.get("seed", "?"))], ["Python", env.get("python", "?")],
+            ["Last stage completed (UTC)", max((s.get("completed_utc", "") for s in stages.values()), default="?")]]
+if prov:
+    d.table(["Item", "Value"], prov)
 
 st.header("Limitations", anchor=False)
 st.markdown(
-    "- **Target ≠ loss event.** The label is a missed or late payment, not a charge-off. Applying "
-    "a 60% LGD to every such event overstates losses heavily; money figures are best read as "
-    "*loss if every missed payment became a 60% write-off*.\n"
-    "- **Assumed, not estimated:** LGD, EAD, correlation ρ and stress multipliers. The tail is "
-    "driven mainly by ρ, which one outcome month cannot identify.\n"
-    "- **Single period and unknown sampling.** A 22% one-month default rate is far above any "
-    "card portfolio; if defaults were over-sampled, the PDs are calibrated to the sample, not a "
-    "population.\n"
-    "- **Selection bias.** Existing, already-approved cardholders only; no applicants.\n"
-    "- **Not causal, not a decision system.** Feature importance is association. The secondary "
-    "policy comparison in the research report uses outcomes observed under the bank's actual "
-    "treatment and is not evidence of profit or of a better lending rule.")
+    "1. **The target is a missed payment, not a credit loss.** Money figures assume every missed payment becomes "
+    "a 60% charge-off on drawn balance plus half the undrawn limit; they are conditional and not interpretable "
+    "in level.\n"
+    "2. **Correlation is not estimable** from one outcome month; tail figures are outputs of the assumed ρ.\n"
+    "3. **External validity:** one period, one bank, a 22% default rate far above typical card portfolios, and an "
+    "undocumented sampling design. Calibration holds for this sample, not necessarily for any population.\n"
+    "4. **Evaluation hygiene:** random splits from the same month; the test split was viewed once before D9; all "
+    "later analyses are post-hoc. No genuinely independent data exist.\n"
+    "5. **Fairness:** the subgroup audit is descriptive. Nothing here is a fairness certification or a legal or "
+    "regulatory assessment.")
 
-st.header("Documents", anchor=False)
-docs = [("RESEARCH_REPORT.md", "Research report"), ("RESEARCH_EXTENSION.md", "Research extension"),
-        ("INDEPENDENT_REVIEW.md", "Independent review"),
-        ("MODEL_CARD.md", "Model card"), ("DECISIONS.md", "Decision log")]
-cols = st.columns(len(docs))
-for col, (fname, label) in zip(cols, docs, strict=True):
-    path = PROJECT_ROOT / "docs" / fname
-    if path.exists():
-        col.download_button(label, path.read_bytes(), file_name=fname, mime="text/markdown",
-                            width="stretch")
-repo = cfg.raw.get("links", {}).get("repository")
-st.caption(f"Source code: {repo}" if repo else
-           "Source code: repository link not yet published. The project runs locally from the "
-           "command line; see the README.")
-d.footer(cfg)
+st.header("Documentation", anchor=False)
+docs = [("Research report", "docs/RESEARCH_REPORT.md"), ("PD-uncertainty extension", "docs/RESEARCH_EXTENSION.md"),
+        ("Model validation", "docs/MODEL_VALIDATION.md"), ("Mathematics", "docs/MATHEMATICS.md"),
+        ("Data and warehouse", "docs/DATA.md"), ("Assumptions", "docs/ASSUMPTIONS.md"),
+        ("Limitations", "docs/LIMITATIONS.md"), ("Decisions log", "docs/DECISIONS.md"),
+        ("Independent review", "docs/INDEPENDENT_REVIEW.md"), ("API", "docs/API.md")]
+st.markdown(" · ".join(f"[{t}]({REPO}{p})" for t, p in docs))
+d.footer_src(src)

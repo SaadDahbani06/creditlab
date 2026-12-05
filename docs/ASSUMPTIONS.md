@@ -48,3 +48,30 @@ revenue, cost or macroeconomic information. They are inputs to a calculation, no
 - LGD and EAD are deterministic per scenario (no LGD–PD correlation, no stochastic exposure).
 - Default dependence, when used, follows a single-factor Gaussian copula with one common ρ.
 - Stress scenarios move all PDs by the same odds multiplier.
+
+## Stress Testing Lab inputs (v2, `risk/stress_lab.py`)
+
+All HYPOTHETICAL. The engine enforces the ranges below. The dashboard sliders use narrower ranges
+(odds 0.5–3, ρ 0–0.30, utilization shock 0–0.5, cure 0–0.9), and the API caps paths at 20,000.
+
+| Input | Baseline | Range | Effect |
+|---|---|---|---|
+| Default odds multiplier m | 1.0 | 0.25–5 | PD′ = mP / (1 − P + mP); keeps PD in [0, 1] |
+| LGD | 0.60 | 0–1 | loss share of exposure at default |
+| CCF | 0.50 | 0–1 | share of the undrawn limit drawn by default |
+| Utilization shock | 0 | 0–1 | extra share of the undrawn limit drawn before default |
+| Cure rate | 0 | 0–0.95 | effective loss = LGD × (1 − cure) × EAD (D30) |
+| Asset correlation ρ | 0.04 | 0–0.5 | one-factor Gaussian copula |
+| Confidence | 0.99 | 0.95, 0.975, 0.99, 0.995 | VaR/ES level |
+| Paths | 20,000 (prepared scenarios) | 1,000–50,000 | simulation size |
+| Factor sampling | stratified | plain or stratified | one factor draw per equal-probability stratum |
+
+The eight prepared scenarios (baseline, independent defaults, mild and severe adverse, higher
+dependence, higher LGD, higher utilization, partial cure) share one seed, so their differences
+come from the assumptions, not from simulation noise (common random numbers).
+
+## Report assumptions (Excel and Power BI)
+
+Expected loss is linear in LGD, CCF and cure, so the workbook and the DAX measures recompute it
+exactly from per-cell sums (Σ PD × drawn, Σ PD × undrawn). Default-odds stress and correlation are
+non-linear; their effects come from the Python engine as values.

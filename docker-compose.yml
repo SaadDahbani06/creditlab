@@ -1,0 +1,17 @@
+# Dashboard and API from the same image, both serving the committed demo snapshot.
+# docker compose up --build   ->  http://localhost:8501 (dashboard), http://localhost:8000/docs (API)
+services:
+  dashboard:
+    build: .
+    image: creditlab:latest
+    command: ["dashboard"]
+    ports: ["8501:8501"]
+    read_only: true
+    tmpfs: ["/tmp", "/home/creditlab"]
+  api:
+    image: creditlab:latest
+    command: ["api"]
+    ports: ["8000:8000"]
+    read_only: true
+    tmpfs: ["/tmp", "/home/creditlab"]
+    depends_on: [dashboard]

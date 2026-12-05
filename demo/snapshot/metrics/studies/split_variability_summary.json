@@ -1,0 +1,68 @@
+{
+  "status": "post-hoc exploratory (decision D27): describes frozen models or protocol variability; selects nothing; the test split was already inspected in v1 and is not independent",
+  "n_splits": 30,
+  "note": "hyperparameters fixed at the frozen values; variability analysis, not independent validation",
+  "summary": {
+    "xgboost_test_auc": {
+      "mean": 0.7867032189547042,
+      "sd": 0.003996028662429087,
+      "min": 0.7799066483838033,
+      "max": 0.7939867967968759
+    },
+    "xgboost_test_log_loss": {
+      "mean": 0.42477869590123496,
+      "sd": 0.003067481474042409,
+      "min": 0.41853898763656616,
+      "max": 0.43219417333602905
+    },
+    "xgboost_test_brier": {
+      "mean": 0.13324714750051497,
+      "sd": 0.0012590814056024737,
+      "min": 0.13067185878753662,
+      "max": 0.13679392635822296
+    },
+    "logistic_test_auc": {
+      "mean": 0.7774395718632044,
+      "sd": 0.004955247093194577,
+      "min": 0.7675420907130397,
+      "max": 0.7864747879842047
+    },
+    "logistic_test_log_loss": {
+      "mean": 0.4316793653932475,
+      "sd": 0.003419240939748597,
+      "min": 0.4258205968443726,
+      "max": 0.4397992427116547
+    },
+    "logistic_test_brier": {
+      "mean": 0.1351933576078849,
+      "sd": 0.0013707319883585875,
+      "min": 0.132686783970679,
+      "max": 0.13898345178647276
+    },
+    "delta_auc": {
+      "mean": 0.009263647091499742,
+      "sd": 0.0028724508376601196,
+      "min": 0.00391279183870008,
+      "max": 0.01674968727176329
+    },
+    "delta_log_loss": {
+      "mean": -0.00690066949201259,
+      "sd": 0.0015281308385082285,
+      "min": -0.011116925964681279,
+      "max": -0.004372149274315895
+    },
+    "policy_b_test_bad_rate": {
+      "mean": 0.0997777604740339,
+      "sd": 0.004414376706678546,
+      "min": 0.09178433889602054,
+      "max": 0.11073119410836402
+    },
+    "policy_b_test_retention": {
+      "mean": 0.5720888888888889,
+      "sd": 0.0305973959442565,
+      "min": 0.5163333333333333,
+      "max": 0.6336666666666667
+    },
+    "delta_auc_positive_share": 1.0
+  }
+}

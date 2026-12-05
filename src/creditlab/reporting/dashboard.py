@@ -155,19 +155,18 @@ h3 {{ font-size: 1.15rem !important; font-weight: 600 !important; margin-top: 1.
   .cl-table td .ci {{ display: block; margin-left: 0; }}
   h1 {{ font-size: 2rem !important; }}
 }}
+[data-testid^="stBaseButton-primary"] p, [data-testid^="stBaseButton-primary"] {{ color: #FFFFFF !important; }}
 .cl-footer {{ font-family: var(--sans); font-size: .78rem; color: var(--ink-3);
              border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; }}
 </style>
 """
 
-SETUP = """Required research artifacts are missing. From the project root run:
+SETUP = """No data source found: neither the research artifacts nor the demo snapshot are present.
 
-```bash
-source .venv/bin/activate
-creditlab all          # fetch -> prepare -> train -> evaluate -> simulate -> policy -> uncertainty -> report
-```
-
-then reload this page."""
+* Demo (no download, under a minute): restore `demo/snapshot/` from the repository, then
+  `make demo`.
+* Research (downloads the public dataset, about 20 minutes): `make reproduce`, then `make app`.
+"""
 
 HYPOTHETICAL_BANNER = (
     "**Hypothetical.** LGD, EAD, revenue and stress parameters are assumptions, not observed "
@@ -315,7 +314,106 @@ def style(fig, height: int = 360, title: str | None = None):
     return fig
 
 
+# ----------------------------------------------------------------------------- v2 helpers
+EVIDENCE = {
+    "observed": ("Observed", "#262626", "Counted directly from the dataset"),
+    "estimated": ("Estimated", BLUE, "Statistical estimate from the data (model PD, metric with CI)"),
+    "hypothetical": ("Hypothetical", RED, "Depends on assumed LGD, EAD, correlation or economics"),
+    "simulated": ("Simulated", "#5B5B5B", "Monte Carlo output; carries simulation error"),
+    "precomputed": ("Precomputed", "#5B5B5B", "Saved by the pipeline; not re-run in this session"),
+    "live": ("Live run", "#5B5B5B", "Computed now from your inputs"),
+    "post-hoc": ("Post-hoc", "#8A5A00", "Designed after the original test results were known"),
+}
+_CHIP = ('<span style="display:inline-block;font:600 .68rem/1.5 Inter,sans-serif;letter-spacing:.05em;'
+         'text-transform:uppercase;color:{c};border:1px solid {c};border-radius:3px;padding:0 .4rem;'
+         'margin:0 .35rem .3rem 0" title="{t}">{l}</span>')
+
+
+def chips(*kinds: str) -> str:
+    """Evidence-type labels as inline HTML (observed, estimated, hypothetical, simulated, ...)."""
+    return "".join(_CHIP.format(l=EVIDENCE[k][0], c=EVIDENCE[k][1], t=html.escape(EVIDENCE[k][2]))
+                   for k in kinds)
+
+
+def evidence(*kinds: str) -> None:
+    import streamlit as st
+
+    st.html(f"<div>{chips(*kinds)}</div>")
+
+
+def source():
+    """The active data source (research artifacts or demo snapshot); stops the page if none."""
+    import streamlit as st
+
+    from creditlab.app_data import get_source
+
+    src = get_source()
+    if src is None:
+        st.title("CreditLab")
+        st.error(SETUP)
+        st.stop()
+    return src
+
+
+def mode_banner(src) -> None:
+    import streamlit as st
+
+    if src.mode == "demo":
+        try:
+            man = src.json("manifest.json")
+            when = man.get("created_utc", "?")[:10]
+            commit = (man.get("git_commit") or "?")[:7]
+        except Exception:
+            when, commit = "?", "?"
+        st.html('<div class="cl-note" style="border-left-color:#5B5B5B">Demo snapshot: aggregate '
+                f'results saved on {html.escape(when)} from commit {html.escape(commit)}. Run '
+                '<code>make reproduce</code> to rebuild everything from the public dataset.</div>')
+
+
+def require(src, rels: list[str], what: str) -> bool:
+    """Show a short notice and return False if any artifact is missing (page keeps rendering)."""
+    import streamlit as st
+
+    miss = src.missing(rels)
+    if miss:
+        st.info(f"{what} is not available in this data source (missing: {', '.join(miss[:3])}). "
+                "Run the full pipeline (`make reproduce`) to produce it.")
+        return False
+    return True
+
+
+def download(df: pd.DataFrame, filename: str, label: str = "Download CSV", key: str | None = None) -> None:
+    import streamlit as st
+
+    st.download_button(label, df.to_csv(index=False).encode(), file_name=filename,
+                       mime="text/csv", key=key or filename)
+
+
+def footer_src(src) -> None:
+    import streamlit as st
+
+    commit, fp = "not recorded", "?"
+    try:
+        if src.exists("manifest.json"):
+            man = src.json("manifest.json")
+            commit, fp = (man.get("git_commit") or commit)[:10], man.get("config_fingerprint", "?")
+        else:
+            man = src.json("metrics/run_manifest.json")
+            commit = (man["environment"].get("git_commit") or commit)[:10]
+            fp = man.get("config_fingerprint", "?")
+    except Exception:
+        pass
+    st.html('<div class="cl-footer">CreditLab · independent research on public 2005 data · not an '
+            'underwriting, lending or regulatory system · money figures are hypothetical · '
+            f'data source: {src.mode} (config {html.escape(str(fp))}, code {html.escape(str(commit))}).</div>')
+
+
+GREEN = "#00875A"  # third categorical slot; validated all-pairs with RED and BLUE (light mode)
+GRAY_SERIES = "#8A8A8A"
+
+
 __all__ = ["BLUE", "ENTITY_COLORS", "chart", "HYPOTHETICAL_BANNER", "INK", "INK_2", "NEUTRAL", "PLOTLY_CONFIG",
            "RED", "SERIES", "SETUP", "apply_theme", "config", "doc", "figure_path", "footer", "m",
            "missing", "note", "page_header", "pct", "read", "read_csv", "stats", "steps", "style",
-           "table"]
+           "table", "chips", "evidence", "source", "mode_banner", "require", "download",
+           "footer_src", "GREEN"]

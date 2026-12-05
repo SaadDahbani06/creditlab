@@ -1,0 +1,302 @@
+{
+  "n_checks": 37,
+  "n_failed": 0,
+  "checks": [
+    {
+      "check": "accounts[train]",
+      "sql": 18000.0,
+      "python": 18000.0,
+      "abs_diff": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    {
+      "check": "default_rate[train]",
+      "sql": 0.2212,
+      "python": 0.2212222222222222,
+      "abs_diff": 2.222222222220127e-05,
+      "tolerance": 5e-05,
+      "pass": true
+    },
+    {
+      "check": "accounts[validation]",
+      "sql": 6000.0,
+      "python": 6000.0,
+      "abs_diff": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    {
+      "check": "default_rate[validation]",
+      "sql": 0.2212,
+      "python": 0.22116666666666668,
+      "abs_diff": 3.333333333332966e-05,
+      "tolerance": 5e-05,
+      "pass": true
+    },
+    {
+      "check": "accounts[test]",
+      "sql": 6000.0,
+      "python": 6000.0,
+      "abs_diff": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    {
+      "check": "default_rate[test]",
+      "sql": 0.2212,
+      "python": 0.22116666666666668,
+      "abs_diff": 3.333333333332966e-05,
+      "tolerance": 5e-05,
+      "pass": true
+    },
+    {
+      "check": "decile_1_observed_rate",
+      "sql": 0.7083,
+      "python": 0.7083333333333334,
+      "abs_diff": 3.333333333332966e-05,
+      "tolerance": 5e-05,
+      "pass": true
+    },
+    {
+      "check": "decile_5_observed_rate",
+      "sql": 0.1733,
+      "python": 0.17333333333333334,
+      "abs_diff": 3.333333333332966e-05,
+      "tolerance": 5e-05,
+      "pass": true
+    },
+    {
+      "check": "decile_10_observed_rate",
+      "sql": 0.0317,
+      "python": 0.03166666666666667,
+      "abs_diff": 3.333333333332966e-05,
+      "tolerance": 5e-05,
+      "pass": true
+    },
+    {
+      "check": "decile_3_cumulative_capture",
+      "sql": 0.63,
+      "python": 0.6299924642049737,
+      "abs_diff": 7.535795026325509e-06,
+      "tolerance": 5e-05,
+      "pass": true
+    },
+    {
+      "check": "total_expected_loss",
+      "sql": 69914948.15353885,
+      "python": 69914948.15353891,
+      "abs_diff": 5.960464477539063e-08,
+      "tolerance": 0.001,
+      "pass": true
+    },
+    {
+      "check": "total_el_from_accounts",
+      "sql": 69914948.15353885,
+      "python": 69914948.15353891,
+      "abs_diff": 5.960464477539063e-08,
+      "tolerance": 0.001,
+      "pass": true
+    },
+    {
+      "check": "el_formula_max_error",
+      "sql": 0.0,
+      "python": 0.0,
+      "abs_diff": 0.0,
+      "tolerance": 1e-06,
+      "pass": true
+    },
+    {
+      "check": "accounts_missing_performance",
+      "sql": 0.0,
+      "python": 0.0,
+      "abs_diff": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    {
+      "check": "risk_band_count",
+      "sql": 6.0,
+      "python": 6.0,
+      "abs_diff": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    {
+      "check": "risk_band_1_el_share",
+      "sql": 0.0222,
+      "python": 0.02216117075103978,
+      "abs_diff": 3.8829248960221135e-05,
+      "tolerance": 5e-05,
+      "pass": true
+    },
+    {
+      "check": "risk_band_2_el_share",
+      "sql": 0.1265,
+      "python": 0.12654912139504798,
+      "abs_diff": 4.912139504797963e-05,
+      "tolerance": 5e-05,
+      "pass": true
+    },
+    {
+      "check": "risk_band_3_el_share",
+      "sql": 0.2651,
+      "python": 0.2650801133881735,
+      "abs_diff": 1.9886611826502865e-05,
+      "tolerance": 5e-05,
+      "pass": true
+    },
+    {
+      "check": "risk_band_4_el_share",
+      "sql": 0.1679,
+      "python": 0.1678704114573927,
+      "abs_diff": 2.9588542607289492e-05,
+      "tolerance": 5e-05,
+      "pass": true
+    },
+    {
+      "check": "risk_band_5_el_share",
+      "sql": 0.1199,
+      "python": 0.11986693141402795,
+      "abs_diff": 3.306858597205975e-05,
+      "tolerance": 5e-05,
+      "pass": true
+    },
+    {
+      "check": "risk_band_6_el_share",
+      "sql": 0.2985,
+      "python": 0.29847225159431817,
+      "abs_diff": 2.774840568181558e-05,
+      "tolerance": 5e-05,
+      "pass": true
+    },
+    {
+      "check": "ead_herfindahl",
+      "sql": 0.00026188454360907365,
+      "python": 0.000261884543609074,
+      "abs_diff": 3.2526065174565133e-19,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    {
+      "check": "share_ead_top_10pct",
+      "sql": 0.2622,
+      "python": 0.2622221026702685,
+      "abs_diff": 2.2102670268531188e-05,
+      "tolerance": 5e-05,
+      "pass": true
+    },
+    {
+      "check": "ead_weighted_pd_primary",
+      "sql": 0.1808,
+      "python": 0.1808409485749636,
+      "abs_diff": 4.094857496361737e-05,
+      "tolerance": 5e-05,
+      "pass": true
+    },
+    {
+      "check": "test_roc_auc[xgboost_raw]",
+      "sql": 0.7899125812299198,
+      "python": 0.7899125812299198,
+      "abs_diff": 0.0,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    {
+      "check": "test_log_loss[xgboost_raw]",
+      "sql": 0.42440263566138764,
+      "python": 0.42440263566138764,
+      "abs_diff": 0.0,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    {
+      "check": "test_roc_auc[logistic_raw]",
+      "sql": 0.7799380139333995,
+      "python": 0.7799380139333995,
+      "abs_diff": 0.0,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    {
+      "check": "test_log_loss[logistic_raw]",
+      "sql": 0.43218457091731804,
+      "python": 0.43218457091731804,
+      "abs_diff": 0.0,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    {
+      "check": "test_roc_auc[dummy_raw]",
+      "sql": 0.5,
+      "python": 0.5,
+      "abs_diff": 0.0,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    {
+      "check": "test_log_loss[dummy_raw]",
+      "sql": 0.5283806202351554,
+      "python": 0.5283806202351554,
+      "abs_diff": 0.0,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    {
+      "check": "var_99[base]_m",
+      "sql": 74.81,
+      "python": 74.81323710000002,
+      "abs_diff": 0.003237100000021087,
+      "tolerance": 0.005,
+      "pass": true
+    },
+    {
+      "check": "var_99[base_correlated]_m",
+      "sql": 114.04,
+      "python": 114.04197090000001,
+      "abs_diff": 0.0019709000000034393,
+      "tolerance": 0.005,
+      "pass": true
+    },
+    {
+      "check": "var_99[mild_stress]_m",
+      "sql": 95.83,
+      "python": 95.8317261,
+      "abs_diff": 0.0017260999999990645,
+      "tolerance": 0.005,
+      "pass": true
+    },
+    {
+      "check": "var_99[severe_stress]_m",
+      "sql": 159.42,
+      "python": 159.422636625,
+      "abs_diff": 0.0026366250000080527,
+      "tolerance": 0.005,
+      "pass": true
+    },
+    {
+      "check": "var_99[correlated_downturn]_m",
+      "sql": 229.44,
+      "python": 229.44051825,
+      "abs_diff": 0.0005182499999989432,
+      "tolerance": 0.005,
+      "pass": true
+    },
+    {
+      "check": "es_contributions_sum[baseline]",
+      "sql": 122797438.78949991,
+      "python": 122797438.7895,
+      "abs_diff": 8.940696716308594e-08,
+      "tolerance": 0.001,
+      "pass": true
+    },
+    {
+      "check": "es_contributions_sum[severe_adverse]",
+      "sql": 235898869.53374982,
+      "python": 235898869.53375,
+      "abs_diff": 1.7881393432617188e-07,
+      "tolerance": 0.001,
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "CreditLab",
+  "dataColors": ["#C8102E", "#2C6FB0", "#00875A", "#8A8A8A", "#5B5B5B"],
+  "background": "#FFFFFF",
+  "foreground": "#161616",
+  "tableAccent": "#C8102E",
+  "good": "#00875A",
+  "neutral": "#8A8A8A",
+  "bad": "#C8102E",
+  "textClasses": {
+    "title": {"fontFace": "Segoe UI Semibold", "fontSize": 14, "color": "#161616"},
+    "header": {"fontFace": "Segoe UI Semibold", "fontSize": 11, "color": "#161616"},
+    "label": {"fontFace": "Segoe UI", "fontSize": 10, "color": "#585858"},
+    "callout": {"fontFace": "Segoe UI Semibold", "fontSize": 24, "color": "#161616"}
+  },
+  "visualStyles": {
+    "*": {"*": {
+      "border": [{"show": false}],
+      "background": [{"color": {"solid": {"color": "#FFFFFF"}}}],
+      "dropShadow": [{"show": false}]
+    }}
+  }
+}

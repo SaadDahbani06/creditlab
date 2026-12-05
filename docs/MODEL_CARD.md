@@ -118,6 +118,30 @@ Descriptive only. These attributes are not model inputs and were not used in any
 | MARRIAGE | other/undocumented (0,3) | 85 | 0.141 | 0.257 | +0.116 | — |
 <!-- END:audit -->
 
+Bootstrap intervals for these gaps (v2, `artifacts/metrics/studies/subgroups_test.csv`): men
+−1.8 pp (95% CI −3.3 to −0.2), women +1.2 pp (+0.1 to +2.4); the intervals exclude zero, so the
+model's PDs are slightly too low for men and too high for women in this sample. Undocumented
+education and marriage codes are overpredicted by 9.0 and 11.6 pp (small groups). Refitting with
+the four attributes on validation (research audit only) changes AUC by less than 0.002 with
+intervals that include zero (`docs/VALIDATION_REPORT.md` §4).
+
+## Additional diagnostics (v2)
+
+| Diagnostic | XGBoost (primary) | Logistic |
+|---|---|---|
+| KS, test | 0.433 | 0.437 |
+| PR-AUC (average precision), test | 0.559 | 0.539 |
+| Calibration intercept, slope fixed at 1, test | −0.002 | −0.017 |
+| Brier reliability / resolution / uncertainty, test | 0.0002 / 0.0377 / 0.1723 | 0.0002 / 0.0360 / 0.1723 |
+| Test AUC over 30 repeated splits (mean ± SD) | 0.787 ± 0.004 | 0.777 ± 0.005 |
+
+Explanations: exact TreeSHAP on validation; repayment history dominates (`PAY_0`,
+`N_MONTHS_DELAYED`, `MAX_DELAY`), and the ranking is stable across bootstrap refits (mean
+Spearman 0.95). SHAP values describe the model's use of correlated inputs, not causes.
+
+Test protocol from v2: only the frozen models and the dummy are scored on test (D25). These v2
+diagnostics were added after the test results were known and select nothing (D27).
+
 ## Caveats
 
 See `docs/LIMITATIONS.md`. The most important: existing-account selection bias, no out-of-time

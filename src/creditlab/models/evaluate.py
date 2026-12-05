@@ -124,10 +124,12 @@ def log_loss_ci_high(boot: pd.DataFrame, a: str, b: str) -> float:
 
 
 # ----------------------------------------------------------------------------- phase 1
-def predict_all(cfg: Config, df: pd.DataFrame) -> dict[str, np.ndarray]:
+def predict_all(cfg: Config, df: pd.DataFrame, names: list[str] | None = None
+                ) -> dict[str, np.ndarray]:
+    """Score ``names`` (default: every candidate) on ``df``."""
     X = df[model_input_columns(cfg)]
     out = {}
-    for name in candidate_names(cfg):
+    for name in names or candidate_names(cfg):
         p = load_model(cfg, name).predict_proba(X)[:, 1]
         if not np.all(np.isfinite(p)) or p.min() < 0 or p.max() > 1:
             raise ValueError(f"{name} produced probabilities outside [0, 1]")
@@ -217,10 +219,13 @@ def run_evaluate(cfg: Config) -> dict:
     log.info("Selection frozen (validation): primary=%s; %s", selection["primary_model"],
              {f: d["model"] for f, d in selection["families"].items()})
 
-    # ---- phase 2: test, scored once with frozen choices
+    # ---- phase 2: test, scored once with frozen choices.
+    # Only the frozen family models and the base-rate dummy are scored (decision D25): scoring
+    # every candidate exposed a test leaderboard of non-selected variants in v1.
     test = load_split(cfg, "test")
     leakage = _check_no_leakage(cfg, val, test)
-    preds_test = predict_all(cfg, test)
+    frozen = sorted({d["model"] for d in selection["families"].values()} | {"dummy_raw"})
+    preds_test = predict_all(cfg, test, frozen)
     y_test = test[TARGET].to_numpy(int)
     test_metrics = {name: probability_metrics(y_test, p) for name, p in preds_test.items()}
     thresholds = {f: d["threshold_max_f1"] for f, d in selection["families"].items()}
@@ -266,6 +271,8 @@ def run_evaluate(cfg: Config) -> dict:
         "n_test": len(test), "n_test_defaults": int(y_test.sum()),
         "leakage_checks": leakage,
         "primary_model": selection["primary_model"],
+        "test_scored_models": frozen,
+        "test_protocol": "only frozen models and the dummy are scored on test (D25)",
         "test_metrics": test_metrics,
         "test_threshold_metrics": thr_results,
     }
