@@ -275,9 +275,87 @@ def run_stresslab(cfg: Config) -> dict:
                  es_bias=("es_err", "mean"), es_sd=("es_99", "std"),
                  es_rmse=("es_err", lambda e: float(np.sqrt(np.mean(e**2))))).reset_index())
     summ.to_csv(out / "factor_sampling_summary.csv", index=False)
+    write_uncertainty_sources(cfg, port, out)
     write_json(out / "index.json", {"status": STATUS, "portfolio": "test split, primary model PDs",
                "n_sims": n_sims, "seed": seed, "factor_sampling": "stratified",
                "scenarios": list(LAB_SCENARIOS), "precomputed": True,
                "note": "Precomputed by `creditlab stresslab`; the site labels these as precomputed."})
     update_manifest(cfg, "stresslab", {"n_sims": n_sims, "seed": seed, "scenarios": list(LAB_SCENARIOS)})
     return {"scenarios": table, "segments": seg}
+
+
+# ----------------------------------------------------------------------------- uncertainty sources
+def uncertainty_sources(cfg: Config, port: pd.DataFrame) -> pd.DataFrame | None:
+    """Put every source of uncertainty in the 99% VaR on one scale (NTD, baseline rho = 0.04).
+
+    Estimation sources come from the PD-uncertainty extension (bootstrap, seed and re-tuning
+    refits); simulation error from the frozen Monte Carlo run and the factor-sampling study;
+    assumption sources are noise-free semi-analytic ranges over plausible alternative values.
+    Ranges answer different questions (how precisely is the number estimated vs how much does
+    it depend on a choice), so they are compared for scale, not added.
+    """
+    art = cfg.artifacts / "metrics"
+    summ_file = art / "uncertainty" / "summary.json"
+    if not summ_file.exists():
+        return None
+    from creditlab.utils.config import read_json
+
+    summ = read_json(summ_file)
+    fam = read_json(art / "selection.json")["primary_family"]
+    across = summ["families"][fam]["risk"]["rho_0.04"]["across_models"]["var_99"]
+    sets = pd.read_csv(art / "uncertainty" / "sensitivity_model_sets.csv")
+    scen = pd.read_csv(art / "risk" / "scenario_summary.csv").set_index("scenario")
+    study = pd.read_csv(art / "stresslab" / "factor_sampling_summary.csv")
+    base = StressInputs(rho=0.04, lgd=0.60)
+    ref = semi_analytic_point(port, base, n_grid=4001)["var_99"]
+
+    def sa(**kw):
+        return semi_analytic_point(port, StressInputs(**{**asdict(base), **kw}), n_grid=2001)["var_99"]
+
+    rows = []
+    se_plain = float(scen.loc["base_correlated", "var_99_mc_se"])
+    v_plain = float(scen.loc["base_correlated", "var_99"])
+    rows.append(("Monte Carlo error, plain sampling (20,000 paths, v1)", "simulation",
+                 v_plain - 1.96 * se_plain, v_plain + 1.96 * se_plain))
+    sd_strat = float(study[(study["rho"] == 0.04) & (study["method"] == "stratified")]["var_sd"].iloc[0])
+    rows.append(("Monte Carlo error, stratified factor (10,000 paths)", "simulation",
+                 ref - 1.96 * sd_strat, ref + 1.96 * sd_strat))
+    for set_name, label in ((f"{fam}_seed", "Model refit, random seed only (20 refits)"),
+                            (f"{fam}_retuned", "Model refit with re-tuned hyperparameters (20 refits)")):
+        s = sets[(sets["set"] == set_name) & (sets["rho"] == 0.04)]
+        if not s.empty:
+            rows.append((label, "estimation", float(s["sa_var_99_p2_5"].iloc[0]), float(s["sa_var_99_p97_5"].iloc[0])))
+    rows.append(("PD estimation, bootstrap refits (200, 95% range)", "estimation",
+                 float(across["p2_5"]), float(across["p97_5"])))
+    rows.append(("PD level shift, default odds x0.8 to x1.25", "assumption", sa(odds_multiplier=0.8), sa(odds_multiplier=1.25)))
+    rows.append(("Asset correlation 0.02 to 0.08", "assumption", sa(rho=0.02), sa(rho=0.08)))
+    rows.append(("LGD 0.45 to 0.75", "assumption", sa(lgd=0.45), sa(lgd=0.75)))
+    t = pd.DataFrame(rows, columns=["source", "category", "var_99_low", "var_99_high"])
+    t["width"] = t["var_99_high"] - t["var_99_low"]
+    t["reference_var_99"] = ref
+    t["width_share_of_reference"] = t["width"] / ref
+    return t
+
+
+def write_uncertainty_sources(cfg: Config, port: pd.DataFrame, out) -> None:
+    t = uncertainty_sources(cfg, port)
+    if t is None:
+        log.warning("uncertainty extension artifacts missing; skipping uncertainty_sources")
+        return
+    t.to_csv(out / "uncertainty_sources.csv", index=False)
+    vd = pd.read_csv(out / "variance_decomposition.csv").set_index("rho").loc[0.04]
+    from creditlab.utils.config import read_json
+
+    summ = read_json(cfg.artifacts / "metrics" / "uncertainty" / "summary.json")
+    fam = read_json(cfg.artifacts / "metrics" / "selection.json")["primary_family"]
+    share_pd = summ["families"][fam]["risk"]["rho_0.04"]["decomposition"]["share_between"]
+    write_json(out / "uncertainty_sources.json", {
+        "baseline": "rho 0.04, LGD 0.60, CCF 0.50, frozen primary-model PDs",
+        "loss_variance_shares": {
+            "systematic_factor": float(vd["systematic_share"]),
+            "idiosyncratic_defaults": float(1 - vd["systematic_share"]),
+            "pd_estimation_share_of_mixture_variance": float(share_pd),
+        },
+        "note": "Loss-variance shares describe the loss distribution itself; the ranges in "
+                "uncertainty_sources.csv describe how precisely or robustly the 99% VaR is known.",
+    })

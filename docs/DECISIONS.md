@@ -198,3 +198,12 @@ API; `reports` (openpyxl 3.1.5) for the Excel report; `dev` adds httpx (API test
 are pinned in `requirements-api.txt` and `requirements-dev-extra.txt`; `pip check` passes with the
 core lock file unchanged. SHAP values come from XGBoost's built-in TreeSHAP (`pred_contribs`), so no
 `shap` package is added.
+
+## D32. Interactive tools return to the main site, bounded and labelled (2026-12-05)
+D22 removed the interactive pages because their money comparisons were mostly implied by the
+assumptions. v2 brings back one interactive tool, the Stress Testing Lab, built on
+`creditlab.risk.stress_lab`: every input is bounded and validated, results are cached, baseline and
+scenario share random numbers, every result is labelled as precomputed or live, and the page states
+that scenarios are sensitivity analyses rather than forecasts. Policy research returns as
+matched-retention comparisons (no money totals that depend on cohort size). The v1 tools stay in
+`app/legacy/`. The site reads either research artifacts or the demo snapshot (`creditlab.app_data`).

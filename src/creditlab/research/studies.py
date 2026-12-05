@@ -126,6 +126,66 @@ def diagnostics(cfg: Config, out) -> dict:
     return {"rows": len(summary)}
 
 
+def _downsample(x: np.ndarray, y: np.ndarray, k: int = 250) -> tuple[np.ndarray, np.ndarray]:
+    idx = np.unique(np.r_[np.linspace(0, x.size - 1, k).astype(int), x.size - 1])
+    return x[idx], y[idx]
+
+
+def curves(cfg: Config, out) -> None:
+    """ROC and precision-recall curve points (aggregate, down-sampled) for the site and API."""
+    from sklearn.metrics import precision_recall_curve, roc_curve
+
+    sel, xg, lg = _frozen(cfg)
+    rows = []
+    for split in ("validation", "test"):
+        p = _preds(cfg, split)
+        y = p["y"].to_numpy(int)
+        for m in (xg, lg, "dummy_raw"):
+            fpr, tpr, _ = roc_curve(y, p[f"p_{m}"])
+            a, b = _downsample(fpr, tpr)
+            rows += [{"split": split, "model": m, "curve": "roc", "x": u, "y": v} for u, v in zip(a, b, strict=True)]
+            if m != "dummy_raw":
+                prec, rec, _ = precision_recall_curve(y, p[f"p_{m}"])
+                a, b = _downsample(rec[::-1], prec[::-1])
+                rows += [{"split": split, "model": m, "curve": "pr", "x": u, "y": v} for u, v in zip(a, b, strict=True)]
+    pd.DataFrame(rows).to_csv(out / "curves.csv", index=False)
+
+
+def portfolio(cfg: Config, out) -> None:
+    """Aggregate cube of the 6,000-account test portfolio for the site's cohort filters.
+
+    Cells are (PD band x September status x utilization band x credit-limit band) with counts,
+    observed defaults, PD sums and HYPOTHETICAL base-case EAD and EL. No account-level rows.
+    """
+    sel, xg, _ = _frozen(cfg)
+    test = load_split(cfg, "test")
+    acc = pd.read_parquet(cfg.artifacts / "metrics" / "risk" / "account_expected_loss.parquet")
+    df = test.merge(acc, on="ID", how="inner", validate="one_to_one")
+    bands = cfg["risk"]["risk_bands"]
+    df["pd_band"] = pd.cut(df["pd"], bands, right=False, include_lowest=True).astype(str)
+    df["sep_status"] = np.select([df["PAY_0"] <= -1, df["PAY_0"] == 0, df["PAY_0"] == 1, df["PAY_0"] >= 2],
+                                 ["paid duly / no use (-2, -1)", "code 0 (revolving)", "1 month late",
+                                  "2+ months late"], "other")
+    df["utilization_band"] = pd.cut(df["UTIL_1"], [-np.inf, 0, 0.1, 0.5, 0.9, 1.0, np.inf], right=False,
+                                    labels=["< 0", "0-10%", "10-50%", "50-90%", "90-100%", "> 100%"]).astype(str)
+    df["limit_band"] = pd.cut(df["LIMIT_BAL"], [0, 50_000, 150_000, 300_000, np.inf], right=False,
+                              labels=["< 50k", "50k-150k", "150k-300k", ">= 300k"]).astype(str)
+    keys = ["pd_band", "sep_status", "utilization_band", "limit_band"]
+    cube = df.groupby(keys, observed=True).agg(
+        accounts=("ID", "size"), observed_defaults=("DEFAULT_NEXT_MONTH", "sum"), pd_sum=("pd", "sum"),
+        ead_ntd=("ead", "sum"), expected_loss_ntd=("el", "sum"), limit_ntd=("LIMIT_BAL", "sum"),
+        drawn_ntd=("BILL_AMT1", lambda b: float(np.maximum(b, 0).sum()))).reset_index()
+    cube.to_csv(out / "portfolio_cube.csv", index=False)
+    dist = []
+    for col, edges in (("UTIL_1", np.linspace(-0.2, 1.4, 33)), ("pd", np.linspace(0, 1, 41)),
+                       ("ead", np.linspace(0, float(np.quantile(df["ead"], 0.99)), 31))):
+        for flag in (0, 1):
+            h, e = np.histogram(np.clip(df.loc[df["DEFAULT_NEXT_MONTH"] == flag, col], edges[0], edges[-1]), edges)
+            dist += [{"variable": col, "observed_default": flag, "bin_low": e[i], "bin_high": e[i + 1],
+                      "count": int(h[i])} for i in range(len(h))]
+    pd.DataFrame(dist).to_csv(out / "portfolio_distributions.csv", index=False)
+
+
 # ----------------------------------------------------------------------------- 2. subgroups
 def subgroups(cfg: Config, out, reps: int = 500) -> pd.DataFrame:
     sel, xg, _ = _frozen(cfg)
@@ -381,7 +441,8 @@ def run_studies(cfg: Config) -> dict:
     out = cfg.artifact_dir("metrics") / "studies"
     out.mkdir(parents=True, exist_ok=True)
     timings = {}
-    for name, fn in (("diagnostics", diagnostics), ("subgroups", subgroups),
+    for name, fn in (("diagnostics", diagnostics), ("curves", curves), ("portfolio", portfolio),
+                     ("subgroups", subgroups),
                      ("demographics", demographics), ("retention", retention),
                      ("explanations", explanations), ("split_variability", split_variability)):
         t0 = time.perf_counter()
