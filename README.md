@@ -22,7 +22,7 @@ on a public dataset of 30,000 Taiwanese cardholders from 2005.
 <p align="center"><img src="docs/assets/screenshots/overview.png" alt="CreditLab dashboard overview page" width="100%"></p>
 
 **Product tour (56 seconds).** Captioned screenshots of the dashboard running on the demo snapshot;
-a slideshow, not a screen recording. The same tour as a web page: [docs/tour/](docs/tour/index.html).
+a slideshow, not a screen recording. The same tour as a web page: [docs/tour/](docs/tour/index.html) (open it locally, or serve `docs/` with GitHub Pages).
 
 <p align="center"><img src="docs/assets/creditlab-tour.gif" alt="Captioned tour of the CreditLab dashboard, eight slides" width="100%"></p>
 
@@ -207,7 +207,7 @@ comparisons. [MODEL_VALIDATION.md](docs/MODEL_VALIDATION.md) maps each weakness 
 
 ## 13. Security and automated verification
 
-* 266 tests (unit, integration, dashboard, API, reports, browser), lint and a dependency audit.
+* 272 tests (unit, integration, dashboard, API, reports, browser, v1 preservation), lint and a dependency audit.
   All pass locally; the GitHub Actions workflows are written but have not run yet.
 * `pip-audit` on 2026-12-05: no known vulnerabilities in the pinned requirements. One test
   dependency with an unfixed advisory was removed during the upgrade.

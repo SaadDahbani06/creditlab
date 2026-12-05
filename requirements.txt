@@ -1,0 +1,3 @@
+# Hosted dashboard (for example Streamlit Community Cloud): pinned runtime dependencies.
+# Local development uses `make setup`, which also installs the package and test tools.
+-r requirements-lock.txt

@@ -29,5 +29,5 @@ named in the last column. Nothing is pushed or merged without the owner's approv
 | 9 | README, product tour, docs consolidation | Done | README (17 sections, verified numbers); `docs/tour/` static tour and demo script; 56-s captioned GIF (screenshots, not a recording); banner, icon, result charts and screenshots built by `tools/build_readme_assets.py`; new docs: ARCHITECTURE, DATA, METHODS, MODEL_VALIDATION, VALIDATION_REPORT, DEPLOY, API, SECURITY |
 | 9b | v1 results preserved | Done | `make validate`: 34/40 v1 checksums identical; 6 changed by design, values identical (`tests/test_baseline_v1.py`) |
 | 9c | Fresh-clone reproduction | Done | clone → `make setup` → `make reproduce` 944 s → `make test` 266 passed (before the 6 baseline tests were added) |
-| 10 | Private materials (outside repo) | Not started | `~/creditlab-private/` |
-| 11 | Final audit, privacy audit | Not started | |
+| 10 | Private materials (outside repo) | Done | kept outside the repository; not tracked |
+| 11 | Final audit, privacy audit | Done | `pytest` 272 passed (incl. 19 browser tests); ruff clean; link check of 31 tracked docs: 0 broken; dashboard verified in a clean venv with only `requirements.txt`; privacy grep of tracked files clean; history findings reported to the owner |

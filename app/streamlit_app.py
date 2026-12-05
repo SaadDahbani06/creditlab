@@ -9,7 +9,15 @@ interactive tools are preserved in app/legacy/ (see app/legacy/README.md).
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import streamlit as st
+
+try:  # installed with `pip install -e .`; hosted platforms may only install requirements.txt
+    import creditlab  # noqa: F401
+except ModuleNotFoundError:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from creditlab.reporting.dashboard import ICON, apply_theme
 

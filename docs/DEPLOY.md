@@ -37,13 +37,17 @@ once the branch is pushed.
 
 ## Streamlit Community Cloud (option, not set up)
 
-1. Push the repository to GitHub (public or with Streamlit access).
+1. Push the repository to GitHub.
 2. New app → repository, branch, main file `app/streamlit_app.py`, Python 3.11.
-3. Requirements: `requirements-lock.txt` (the dashboard needs nothing from the API extras).
-4. Environment variable `CREDITLAB_DATA=demo`. The app then runs entirely on `demo/snapshot/`,
-   including live stress runs, and never downloads the dataset.
+3. The platform installs the root `requirements.txt` (the pinned runtime dependencies). The
+   package itself is not installed there, so the entry point adds `src/` to the import path when
+   `creditlab` is not importable.
+4. Set the environment variable (secret) `CREDITLAB_DATA=demo`. The app then runs entirely on
+   `demo/snapshot/`, including live stress runs, and never downloads the dataset.
 
-Expect a cold start of under a minute on the free tier.
+Verified locally on 2026-12-05 in a clean virtual environment with only `requirements.txt`
+installed: all eight pages rendered and a live Stress Lab run completed. Not verified on the
+hosted platform itself.
 
 ## Static product tour (option, not set up)
 
