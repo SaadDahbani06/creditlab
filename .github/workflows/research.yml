@@ -1,0 +1,36 @@
+# Full research reproduction (about 20 minutes on 8 cores; slower on GitHub runners).
+# Manual only: it downloads the dataset and rebuilds every artifact.
+name: research-reproduction
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: |
+          pip install -r requirements-lock.txt -r requirements-api.txt -r requirements-dev-extra.txt
+          pip install --no-deps -e .
+      - name: Full pipeline
+        run: creditlab all
+      - name: Warehouse, SQL reconciliation and artifact tests
+        run: |
+          creditlab warehouse
+          creditlab reconcile
+          pytest -q
+      - name: Compare with the frozen v1 baseline (cross-platform: last-digit differences expected)
+        run: cd artifacts && shasum -a 256 -c ../results/baseline_v1/SHA256SUMS_original_artifacts.txt --ignore-missing || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-metrics
+          path: artifacts/metrics/

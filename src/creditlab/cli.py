@@ -9,7 +9,14 @@ Stages run in this order (``creditlab all`` runs every stage):
   simulate  expected loss, Monte Carlo VaR/ES, stress scenarios, sensitivities
   policy    hypothetical decision-policy comparison
   uncertainty  research extension: bootstrap PD uncertainty propagated into VaR/ES (post-hoc)
+  studies   v2 validation studies: diagnostics, subgroups, split variability, SHAP, retention
+  stresslab precomputed Stress Testing Lab scenarios, sensitivities and factor-sampling study
+  warehouse DuckDB star schema + Parquet exports (atomic publish)
+  reconcile run warehouse SQL read-only and reconcile it with independent Python calculations
   report    figures, tables and auto-generated report sections
+
+Not part of `all`:
+  demo-export  write the small aggregate demo snapshot to demo/snapshot/
 """
 
 from __future__ import annotations
@@ -68,6 +75,36 @@ def _uncertainty(cfg, args) -> None:
     run_uncertainty(cfg)
 
 
+def _studies(cfg, args) -> None:
+    from creditlab.research.studies import run_studies
+
+    run_studies(cfg)
+
+
+def _stresslab(cfg, args) -> None:
+    from creditlab.risk.stress_lab import run_stresslab
+
+    run_stresslab(cfg)
+
+
+def _warehouse(cfg, args) -> None:
+    from creditlab.data.warehouse import build_warehouse
+
+    build_warehouse(cfg)
+
+
+def _reconcile(cfg, args) -> None:
+    from creditlab.data.reconcile import run_reconcile
+
+    run_reconcile(cfg)
+
+
+def _demo_export(cfg, args) -> None:
+    from creditlab.reporting.demo_export import export_demo
+
+    export_demo(cfg, allow_dirty=args.allow_dirty)
+
+
 def _report(cfg, args) -> None:
     from creditlab.reporting.generate import run_report
 
@@ -83,7 +120,15 @@ STAGES: dict[str, tuple[Callable, str]] = {
     "policy": (_policy, "Hypothetical decision-policy comparison"),
     "uncertainty": (_uncertainty, "Research extension: PD estimation uncertainty -> VaR/ES "
                                   "uncertainty (bootstrap refits + nested simulation)"),
+    "studies": (_studies, "v2 validation studies (diagnostics, subgroups, split variability, "
+                          "SHAP, matched-retention policy research)"),
+    "stresslab": (_stresslab, "Precomputed Stress Testing Lab scenarios and sensitivities"),
+    "warehouse": (_warehouse, "Build the DuckDB star schema and Parquet exports"),
+    "reconcile": (_reconcile, "Run warehouse SQL and reconcile it with Python"),
     "report": (_report, "Generate figures, tables and report sections"),
+}
+EXTRA_STAGES: dict[str, tuple[Callable, str]] = {
+    "demo-export": (_demo_export, "Write the aggregate demo snapshot to demo/snapshot/"),
 }
 
 
@@ -105,8 +150,11 @@ def build_parser() -> argparse.ArgumentParser:
         )
         return p
 
-    for name, (_, help_text) in STAGES.items():
+    for name, (_, help_text) in {**STAGES, **EXTRA_STAGES}.items():
         p = add(name, help_text)
+        if name == "demo-export":
+            p.add_argument("--allow-dirty", action="store_true",
+                           help="Export even if the git working tree has uncommitted changes")
         if name == "fetch":
             p.add_argument("--force", action="store_true",
                            help="Overwrite an existing raw file (it is otherwise immutable)")
@@ -136,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
     for stage in order:
         t0 = time.perf_counter()
         log.info("=== stage: %s ===", stage)
-        STAGES[stage][0](cfg, args)
+        {**STAGES, **EXTRA_STAGES}[stage][0](cfg, args)
         log.info("=== %s finished in %.1fs ===", stage, time.perf_counter() - t0)
     return 0
 

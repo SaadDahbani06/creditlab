@@ -35,14 +35,40 @@ class SimulationResult:
     account_default_freq: np.ndarray  # (n_accounts,) simulated default frequency per account
     rho: float
     seed: int
+    segment_losses: np.ndarray | None = None  # (n_sims, k) if segment weights were given
+    factor_sampling: str = "plain"
+
+
+FACTOR_SAMPLING = ("plain", "stratified")
+
+
+def factor_draws(rng: np.random.Generator, n_sims: int, method: str = "plain") -> np.ndarray:
+    """Common-factor draws F_1..F_n.
+
+    plain:      iid N(0, 1) (the v1 stream; unchanged so frozen results reproduce exactly).
+    stratified: one draw from each of n equal-probability strata of N(0, 1),
+                F_s = Phi^{-1}((pi_s + U_s) / n) with pi a random permutation of 0..n-1 and
+                U_s ~ U(0, 1). Each F_s is still marginally N(0, 1) (so marginal PDs are preserved),
+                but the factor sample now covers the tails evenly, which removes most of the
+                factor-sampling error in correlated VaR/ES (decision D26).
+    """
+    if method == "plain":
+        return rng.standard_normal(n_sims)
+    if method == "stratified":
+        u = (rng.permutation(n_sims) + rng.random(n_sims)) / n_sims
+        return norm.ppf(np.clip(u, 1e-15, 1 - 1e-15))
+    raise ValueError(f"factor sampling must be one of {FACTOR_SAMPLING}")
 
 
 def simulate_portfolio(pd_, loss_given_default, n_sims: int, rho: float = 0.0,
-                       seed: int = 0, chunk_size: int = 1000) -> SimulationResult:
+                       seed: int = 0, chunk_size: int = 1000, factor_sampling: str = "plain",
+                       segment_weights=None) -> SimulationResult:
     """Simulate portfolio losses.
 
     pd_: per-account default probability; loss_given_default: per-account loss if the account
     defaults (= LGD_i * EAD_i, NTD). Returns losses for each of ``n_sims`` paths.
+    segment_weights: optional (n_accounts, k) matrix; if given, per-path segment losses
+    ``defaults @ segment_weights`` are returned too (same draws, no extra randomness).
     """
     pd_ = np.asarray(pd_, dtype=float)
     lgd_ead = np.asarray(loss_given_default, dtype=float)
@@ -57,15 +83,22 @@ def simulate_portfolio(pd_, loss_given_default, n_sims: int, rho: float = 0.0,
     if n_sims < 1 or chunk_size < 1:
         raise ValueError("n_sims and chunk_size must be positive")
 
+    W = None
+    if segment_weights is not None:
+        W = np.asarray(segment_weights, dtype=float)
+        if W.ndim != 2 or W.shape[0] != pd_.size:
+            raise ValueError("segment_weights must be (n_accounts, k)")
+
     thresholds = norm.ppf(pd_)  # PD = 0 -> -inf (never defaults), PD = 1 -> +inf (always)
     factor_ss, idio_ss = np.random.SeedSequence(seed).spawn(2)
-    factor = np.random.default_rng(factor_ss).standard_normal(n_sims)
+    factor = factor_draws(np.random.default_rng(factor_ss), n_sims, factor_sampling)
     rng = np.random.default_rng(idio_ss)
     a, b = np.sqrt(rho), np.sqrt(1.0 - rho)
 
     losses = np.empty(n_sims)
     counts = np.empty(n_sims, dtype=np.int64)
     freq = np.zeros(pd_.size)
+    seg = np.empty((n_sims, W.shape[1])) if W is not None else None
     for start in range(0, n_sims, chunk_size):
         stop = min(start + chunk_size, n_sims)
         z = rng.standard_normal((stop - start, pd_.size))
@@ -76,7 +109,9 @@ def simulate_portfolio(pd_, loss_given_default, n_sims: int, rho: float = 0.0,
         losses[start:stop] = defaults @ lgd_ead
         counts[start:stop] = defaults.sum(axis=1)
         freq += defaults.sum(axis=0)
-    return SimulationResult(losses, counts, factor, freq / n_sims, rho, seed)
+        if W is not None:
+            seg[start:stop] = defaults @ W
+    return SimulationResult(losses, counts, factor, freq / n_sims, rho, seed, seg, factor_sampling)
 
 
 def simulate_portfolio_multi(pd_sets, loss_given_default, n_sims: int, rho: float = 0.0,

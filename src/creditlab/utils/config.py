@@ -119,6 +119,18 @@ def _git_commit() -> str | None:
         return None
 
 
+def _git_dirty() -> bool | None:
+    """True if tracked or untracked source files differ from HEAD (generated artifacts are ignored)."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(PROJECT_ROOT), "status", "--porcelain"],
+            capture_output=True, text=True, check=True,
+        )
+        return bool(out.stdout.strip())
+    except Exception:
+        return None
+
+
 def environment_info() -> dict[str, Any]:
     versions = {}
     for pkg in TRACKED_PACKAGES:
@@ -132,6 +144,8 @@ def environment_info() -> dict[str, Any]:
         "machine": platform.machine(),
         "packages": versions,
         "git_commit": _git_commit(),
+        # A dirty tree means the artifacts may come from code that differs from git_commit.
+        "git_dirty": _git_dirty(),
     }
 
 

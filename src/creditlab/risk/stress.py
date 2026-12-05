@@ -101,6 +101,37 @@ def run_scenario(port: pd.DataFrame, sc: Scenario, base: RiskAssumptions, n_sims
     return s, res
 
 
+def semi_analytic_reference(port: pd.DataFrame, base: RiskAssumptions, scenarios: list[Scenario],
+                            mc: pd.DataFrame) -> pd.DataFrame:
+    """Noise-free one-factor VaR/ES next to the Monte Carlo values (decision D26).
+
+    The semi-analytic value integrates the conditional-normal loss distribution over the factor
+    on a 4,001-point grid, so it carries no simulation noise; for rho > 0 it shows how far the
+    fixed-seed Monte Carlo tail sits from its target (docs/INDEPENDENT_REVIEW.md §3.2).
+    """
+    from creditlab.risk.simulation import one_factor_loss_quantiles
+
+    rows = []
+    mcx = mc.set_index("scenario")
+    for sc in scenarios:
+        a = base.with_(lgd=sc.lgd)
+        p = stress_pd(port["pd"].to_numpy(), sc.odds_multiplier)
+        w = a.lgd * exposure_at_default(port["LIMIT_BAL"], port["BILL_AMT1"], a)
+        r = one_factor_loss_quantiles(p, w, sc.rho, levels=(0.95, 0.99))
+        m = mcx.loc[sc.name]
+        rows.append({
+            "scenario": sc.name, "rho": sc.rho,
+            "mean_semi_analytic": r["mean"], "std_semi_analytic": r["std"],
+            **{f"{k}_semi_analytic": r[k] for k in ("var_95", "es_95", "var_99", "es_99")},
+            **{f"{k}_mc": m[k] for k in ("var_95", "es_95", "var_99", "es_99")},
+            "var_99_gap_in_mc_se": (m["var_99"] - r["var_99"]) / m["var_99_mc_se"],
+            "es_99_gap_in_mc_se": (m["es_99"] - r["es_99"]) / m["es_99_mc_se"],
+            "note": "semi-analytic uses a conditional-normal approximation of L|F; it slightly "
+                    "understates right-tail skew, mostly visible when rho = 0",
+        })
+    return pd.DataFrame(rows)
+
+
 def run_simulate(cfg: Config) -> dict:
     sim_cfg, risk_cfg = cfg["simulation"], cfg["risk"]
     out = cfg.artifact_dir("metrics") / "risk"
@@ -147,6 +178,8 @@ def run_simulate(cfg: Config) -> dict:
     scen.to_csv(out / "scenario_summary.csv", index=False)
     np.savez_compressed(out / "scenario_losses.npz", **losses)
     np.savez_compressed(out / "scenario_default_counts.npz", **counts)
+    semi_analytic_reference(port, base, scenarios_from_config(cfg), scen).to_csv(
+        out / "scenario_semi_analytic.csv", index=False)
 
     # Observed default count vs simulated distribution (calibration-in-the-large check)
     observed = int(port["observed_default"].sum())

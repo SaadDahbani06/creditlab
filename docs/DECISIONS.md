@@ -126,10 +126,9 @@ unchanged to `app/legacy/`. They still run on their own and are still tested, an
 policy code they call is untouched. Policy Lab was dropped from the main site because its money
 comparisons are mostly implied by the assumptions (`docs/INDEPENDENT_REVIEW.md` §5).
 
-## D23. Resume material kept out of the repository (2026-11-20)
-`docs/RESUME_RECOMMENDATIONS.md` contains personal career information and is listed in
-`.gitignore`. The resume bullets were removed from `docs/PRESENTATION.md`; the draft revision of
-the resume itself is stored outside the project folder.
+## D23. Personal notes kept out of the repository (2026-11-20; wording revised 2026-12-05)
+Personal, non-research notes are stored outside the project folder, and their file patterns are
+listed in `.gitignore`. Earlier personal material was removed from `docs/PRESENTATION.md`.
 
 ## D24. Published to GitHub (2026-11-20)
 The repository was published at https://github.com/SaadDahbani06/creditlab, superseding D1's
@@ -138,3 +137,64 @@ research extension, so the original state stays one command away (`git checkout 
 Raw data, processed data and generated artifacts are not committed (`.gitignore`); `creditlab all`
 rebuilds them. The frozen original outputs are in `results/baseline_v1/`. No license has been
 chosen yet, so default copyright applies until the owner adds one.
+
+## D25. Only frozen models are scored on the test split (2026-12-05, post-hoc protocol change)
+v1 scored all seven candidates on the test split in every run, which exposed a test leaderboard of
+variants that were never selected (`INDEPENDENT_REVIEW.md` §1.4; the mechanism behind D9). From v2,
+phase 2 of `evaluate` scores only each family's frozen model and the base-rate dummy. Effect,
+verified against `results/baseline_v1/`: `test_metrics.csv`, `test_predictions.parquet` and the
+test rows of `reliability_tables.csv` lose the non-selected candidates; every value for the frozen
+models is identical, and every risk, policy and uncertainty artifact is byte-identical. The v1
+leaderboard stays visible in the frozen baseline for the record.
+
+## D26. Semi-analytic reference and stratified factor sampling (2026-12-05, post-hoc)
+The fixed-seed correlated tails in v1 sit about 1% (VaR 99) to 1.6% (ES 99) low because of the
+factor sample (`INDEPENDENT_REVIEW.md` §3.2). v2 adds (a) `scenario_semi_analytic.csv`, a noise-free
+one-factor VaR/ES next to every configured scenario, and (b) a `stratified` factor-sampling option
+(one draw from each of n equal-probability strata). The configured v1 scenarios keep plain sampling,
+so their numbers reproduce exactly; the Stress Testing Lab uses stratified sampling. Measured before
+adopting it (`stresslab/factor_sampling_summary.csv`, 12 seeds × 10,000 paths): VaR 99 RMSE against
+the semi-analytic value fell from 0.90M to 0.30M NTD at ρ = 0.04 and from 2.06M to 0.63M at
+ρ = 0.12; ES 99 RMSE fell from 0.86M to 0.28M and from 2.31M to 0.23M.
+
+## D27. v2 validation studies are post-hoc and exploratory (2026-12-05)
+The `studies` stage adds credit-scoring diagnostics (KS, gains/lift, deciles, Brier decomposition,
+slope-fixed calibration intercept), subgroup metrics with bootstrap CIs, a with-demographics
+robustness model (evaluated on validation only and never a candidate), repeated-split variability
+(hyperparameters fixed), exact TreeSHAP with bootstrap stability, and matched-retention policy
+research with risk-appetite sensitivity. All were designed after the v1 test results were known.
+None selects a model, calibration, threshold or policy. The test split appears only descriptively
+and is not an independent evaluation; the repeated-split study measures variability of the protocol
+and is not a validation either.
+
+## D28. Analytical warehouse (2026-12-05)
+A DuckDB star schema (`creditlab warehouse`) replaces ad hoc access for analytics: documented grain
+and keys, primary keys enforced, integrity checks, Parquet exports and a manifest with checksums.
+It is built in a temporary file and moved into place only after every check passes, so a failed
+build leaves the previous warehouse intact (tested). The site and API open it read-only. Only frozen
+models enter the warehouse. Sensitive attributes are kept in `dim_account` for aggregate audit
+queries only; the warehouse is local and git-ignored.
+
+## D29. Demo snapshot with anonymised portfolio vectors (2026-12-05)
+To let a fresh clone run the site and API without downloading the data or running the pipeline,
+`creditlab demo-export` writes `demo/snapshot/`: aggregate artifacts by explicit allow-list, plus
+the minimum the Stress Testing Lab needs to simulate, namely for the 6,000 test accounts the primary
+model's PD, the credit limit and the latest statement balance, shuffled and without IDs or other
+attributes. These derive from the UCI dataset (CC BY 4.0, attribution in the snapshot manifest).
+Deleting `demo/snapshot/portfolio/` disables live simulation in demo mode; the site then shows only
+the precomputed scenarios.
+
+## D30. Roll-to-loss (cure) assumption in the Stress Testing Lab (2026-12-05)
+`INDEPENDENT_REVIEW.md` weakness 1: the target is a missed payment, not a charge-off. The lab adds a
+labelled `cure_rate` input: the share of missed-payment events assumed to cure with no loss, so the
+effective loss per event is LGD × (1 − cure) × EAD. It is deterministic (an expected cure share, not
+a random cure), it is not estimated, and it does not change any v1 table. All v1 money figures remain
+conditional on "missed payment = charge-off at the assumed LGD".
+
+## D31. New dependencies (2026-12-05)
+Optional extras, each with one purpose: `api` (FastAPI 0.165.2, Pydantic 2.14.4) for the read-only
+API; `reports` (openpyxl 3.1.5) for the Excel report; `dev` adds httpx (API tests), pip-audit
+(dependency audit) and Playwright (browser tests, run against the installed Chrome). Exact versions
+are pinned in `requirements-api.txt` and `requirements-dev-extra.txt`; `pip check` passes with the
+core lock file unchanged. SHAP values come from XGBoost's built-in TreeSHAP (`pred_contribs`), so no
+`shap` package is added.

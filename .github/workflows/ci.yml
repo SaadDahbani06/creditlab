@@ -1,0 +1,84 @@
+# Fast checks on every push and pull request (target: under 10 minutes, no dataset download).
+name: ci
+
+on:
+  push:
+    branches: [main, "upgrade/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements-lock.txt
+            requirements-api.txt
+      - name: Install pinned dependencies
+        run: |
+          pip install -r requirements-lock.txt -r requirements-api.txt -r requirements-dev-extra.txt
+          pip install --no-deps -e .
+          pip check
+      - name: Ruff
+        run: ruff check .
+      - name: Unit tests (synthetic fixtures, no dataset)
+        run: pytest -q -m "not needs_data and not needs_artifacts and not slow and not browser"
+      - name: Demo snapshot integrity, dashboard and API on the snapshot
+        run: pytest -q tests/test_demo.py tests/test_api.py tests/test_app.py
+        env:
+          CREDITLAB_DATA: demo
+      - name: Fast pipeline smoke run (downloads the public UCI dataset, writes artifacts/_fast)
+        run: creditlab all --config configs/fast.yaml
+      - name: Dependency vulnerability audit
+        run: pip-audit -r requirements-lock.txt -r requirements-api.txt --desc off
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: |
+          pip install -r requirements-lock.txt -r requirements-api.txt -r requirements-dev-extra.txt
+          pip install --no-deps -e .
+          python -m playwright install --with-deps chromium
+      - name: Browser smoke tests against the demo snapshot
+        run: pytest -q -m browser tests/browser
+        env:
+          CREDITLAB_DATA: demo
+          CREDITLAB_BROWSER_CHANNEL: chromium
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-screenshots
+          path: artifacts/browser/
+          if-no-files-found: ignore
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t creditlab:ci .
+      - name: Smoke-test API container
+        run: |
+          docker run -d --name api -p 8000:8000 creditlab:ci api
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/health && break; sleep 2; done
+          curl -fsS http://127.0.0.1:8000/portfolio/summary > /dev/null
+          docker rm -f api
