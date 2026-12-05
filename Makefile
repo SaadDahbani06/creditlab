@@ -58,8 +58,13 @@ warehouse:
 reconcile:
 	$(BIN)/creditlab reconcile
 
+# v1 checksums: files changed by design in v2 (D25 test protocol, timestamps) are excluded here and
+# compared value by value in tests/test_baseline_v1.py, which the pytest line runs.
+V1_CHANGED := metrics/(run_manifest|selection|test_evaluation)\.json|metrics/(reliability_tables|test_metrics)\.csv|predictions/test_predictions\.parquet
+
 validate: warehouse reconcile
-	cd artifacts && shasum -a 256 -c ../results/baseline_v1/SHA256SUMS_original_artifacts.txt --ignore-missing --quiet
+	cd artifacts && grep -v -E '$(V1_CHANGED)' ../results/baseline_v1/SHA256SUMS_original_artifacts.txt \
+	  | shasum -a 256 -c --ignore-missing --quiet -
 	$(BIN)/pytest -q -m "needs_artifacts"
 
 reproduce:

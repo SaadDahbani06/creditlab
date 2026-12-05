@@ -142,7 +142,7 @@ Width of the range of baseline 99% VaR (reference 114.8M) produced by each sourc
 | LGD 0.45 to 0.75 | assumption | 57.4M |
 
 **Finding.** Assumptions dominate. A plausible range of correlation moves the 99% VaR about six
-times more than PD estimation uncertainty and about fifteen times more than simulation error.
+times more than PD estimation uncertainty and about 16 times more than simulation error.
 Better models or more simulation paths would barely change the tail; the unobserved loss
 parameters decide it.
 
@@ -155,4 +155,5 @@ parameters decide it.
 | Excel formulas (independent evaluator) vs Python | equal to 1e-9 relative; all formula cells evaluate |
 | Power BI expected measures vs DuckDB SQL on exported CSVs | equal to 1e-9 relative |
 | Demo snapshot vs research reports | Power BI data byte-identical |
-| v1 reproduction | 37 of 40 artifacts byte-identical; 3 differ only in timestamps |
+| v1 results preserved | 34 of 40 checksummed v1 artifacts byte-identical; the other 6 changed by design (D25 removed non-selected models from test outputs; timestamps) and every remaining value equals v1 (`tests/test_baseline_v1.py`) |
+| Fresh clone | `make setup`, `make reproduce` (944 s: `uncertainty` 721 s, `studies` 65 s, `stresslab` 60 s, other stages 97 s), `make test` 266 passed |

@@ -26,6 +26,8 @@ named in the last column. Nothing is pushed or merged without the owner's approv
 | 7c | CI, Dependabot | Written | not executed (needs a push) |
 | 7d | Dependency audit | Done | pip-audit 2026-12-05: no known vulnerabilities in the three requirement files after removing pycel (CVE-2024-53924) |
 | 8 | Browser tests, screenshots | Done | `tests/browser/test_browser.py` (Playwright, Chrome); screenshots in `artifacts/browser/` |
-| 9 | README, product tour, docs consolidation | In progress | docs written: ARCHITECTURE, DATA, METHODS, MODEL_VALIDATION, VALIDATION_REPORT, DEPLOY, API, SECURITY |
+| 9 | README, product tour, docs consolidation | Done | README (17 sections, verified numbers); `docs/tour/` static tour and demo script; 56-s captioned GIF (screenshots, not a recording); banner, icon, result charts and screenshots built by `tools/build_readme_assets.py`; new docs: ARCHITECTURE, DATA, METHODS, MODEL_VALIDATION, VALIDATION_REPORT, DEPLOY, API, SECURITY |
+| 9b | v1 results preserved | Done | `make validate`: 34/40 v1 checksums identical; 6 changed by design, values identical (`tests/test_baseline_v1.py`) |
+| 9c | Fresh-clone reproduction | Done | clone → `make setup` → `make reproduce` 944 s → `make test` 266 passed (before the 6 baseline tests were added) |
 | 10 | Private materials (outside repo) | Not started | `~/creditlab-private/` |
 | 11 | Final audit, privacy audit | Not started | |
