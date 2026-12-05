@@ -1,0 +1,67 @@
+[
+  {
+    "name": "q01_split_overview",
+    "description": "Are the three splits the same size and default rate we expect from a stratified 60/20/20 split?",
+    "rows": 3
+  },
+  {
+    "name": "q02_default_by_latest_status",
+    "description": "How does the observed default rate change with the September repayment status (training split)?",
+    "rows": 6
+  },
+  {
+    "name": "q03_roll_rates_aug_to_sep",
+    "description": "Given August's status, how often does September worsen, and what default rate follows (training split)?",
+    "rows": 4
+  },
+  {
+    "name": "q04_utilization_bands",
+    "description": "Is higher credit utilization associated with higher observed default (training split)?",
+    "rows": 6
+  },
+  {
+    "name": "q05_risk_deciles_primary",
+    "description": "Does the primary model rank risk well on the test portfolio? Default rate, capture and lift by PD decile.",
+    "rows": 10
+  },
+  {
+    "name": "q06_calibration_by_decile",
+    "description": "Within each model, do predicted PDs match observed default rates decile by decile (test split)?",
+    "rows": 20
+  },
+  {
+    "name": "q07_risk_band_concentration",
+    "description": "How are accounts, exposure and expected loss distributed across PD bands (test portfolio, base assumptions)?",
+    "rows": 6
+  },
+  {
+    "name": "q08_exposure_concentration",
+    "description": "How concentrated is exposure? Share of total EAD held by the largest accounts, and the Herfindahl index.",
+    "rows": 1
+  },
+  {
+    "name": "q09_model_comparison",
+    "description": "Side-by-side validation and test metrics for the frozen models (conditional aggregation pivot).",
+    "rows": 3
+  },
+  {
+    "name": "q10_exposure_weighted_pd",
+    "description": "Simple mean PD versus exposure-weighted PD by model on the test portfolio. Are large exposures riskier?",
+    "rows": 3
+  },
+  {
+    "name": "q11_scenario_comparison",
+    "description": "How do configured stress scenarios change mean loss and tail risk relative to the base scenario?",
+    "rows": 5
+  },
+  {
+    "name": "q12_segment_tail_contribution",
+    "description": "Which PD bands drive tail risk? Share of expected loss versus share of 99% ES (Euler allocation).",
+    "rows": 18
+  },
+  {
+    "name": "q13_data_quality_reconciliation",
+    "description": "Do row counts, keys and totals reconcile across the warehouse tables?",
+    "rows": 9
+  }
+]

@@ -1,0 +1,6 @@
+scenario_id,odds_multiplier,lgd,rho,mean_loss_m_ntd,var_99_m_ntd,es_99_m_ntd,unexpected_loss_99_m_ntd,var_99_change_vs_base
+base,1.0,0.6,0.0,69.93,74.81,75.67,4.89,0.0
+mild_stress,1.5,0.6,0.0,90.37,95.83,96.68,5.46,0.2809
+base_correlated,1.0,0.6,0.04,69.6,114.04,121.22,44.44,0.5244
+severe_stress,2.5,0.75,0.0,151.95,159.42,160.68,7.47,1.1309
+correlated_downturn,1.5,0.75,0.12,112.09,229.44,248.45,117.35,2.0668

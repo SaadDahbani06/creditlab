@@ -1,0 +1,4 @@
+model_id,mean_pd,ead_weighted_pd,observed_default_rate,ead_weighted_observed_rate
+dummy_raw,0.2212,0.2212,0.2212,0.1874
+logistic_raw,0.2235,0.181,0.2212,0.1874
+xgboost_raw,0.2215,0.1808,0.2212,0.1874

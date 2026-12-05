@@ -1,0 +1,86 @@
+{
+  "status": "post-hoc exploratory (decision D27): describes frozen models or protocol variability; selects nothing; the test split was already inspected in v1 and is not independent",
+  "use": "research audit only; never a candidate model, never used for any decision",
+  "rows": [
+    {
+      "family": "xgboost",
+      "split": "validation",
+      "auc_without_demographics": 0.784357169914681,
+      "auc_with_demographics": 0.7843300778204281,
+      "delta_auc": -2.709209425288961e-05,
+      "delta_auc_ci_low": -0.0017888154147298412,
+      "delta_auc_ci_high": 0.0016221096620071512,
+      "log_loss_without": 0.4269147217273712,
+      "log_loss_with": 0.4266781508922577,
+      "delta_log_loss_ci_low": -0.0011693060398101807,
+      "delta_log_loss_ci_high": 0.0007493413984775543,
+      "mean_abs_pd_change": 0.011090006679296494,
+      "group_calibration": {
+        "SEX=1 male": {
+          "base_pd_minus_obs": -0.0044287985698458765,
+          "demo_pd_minus_obs": -0.0025515800849673365
+        },
+        "SEX=2 female": {
+          "base_pd_minus_obs": 0.006223386021304705,
+          "demo_pd_minus_obs": 0.0054593587834125545
+        },
+        "AGE_BAND=21-29": {
+          "base_pd_minus_obs": 0.007711693636567846,
+          "demo_pd_minus_obs": 0.0011359751144960073
+        },
+        "AGE_BAND=30-39": {
+          "base_pd_minus_obs": 0.00043109685769021633,
+          "demo_pd_minus_obs": 7.14424311155093e-05
+        },
+        "AGE_BAND=40-49": {
+          "base_pd_minus_obs": -0.0002111437806376626,
+          "demo_pd_minus_obs": 0.007055183958124239
+        },
+        "AGE_BAND=50+": {
+          "base_pd_minus_obs": -0.005814081254155279,
+          "demo_pd_minus_obs": 0.0034570636127880805
+        }
+      }
+    },
+    {
+      "family": "logistic",
+      "split": "validation",
+      "auc_without_demographics": 0.771772972765511,
+      "auc_with_demographics": 0.7735971737785295,
+      "delta_auc": 0.0018242010130185005,
+      "delta_auc_ci_low": -0.0011189985287781146,
+      "delta_auc_ci_high": 0.004796186218877957,
+      "log_loss_without": 0.4332493760566716,
+      "log_loss_with": 0.4327002564751295,
+      "delta_log_loss_ci_low": -0.0018797040109890903,
+      "delta_log_loss_ci_high": 0.0008078929828923299,
+      "mean_abs_pd_change": 0.016408080329892244,
+      "group_calibration": {
+        "SEX=1 male": {
+          "base_pd_minus_obs": -0.002690762423522758,
+          "demo_pd_minus_obs": 0.005387510591098682
+        },
+        "SEX=2 female": {
+          "base_pd_minus_obs": 0.007415114745838558,
+          "demo_pd_minus_obs": 0.003504524929220737
+        },
+        "AGE_BAND=21-29": {
+          "base_pd_minus_obs": 0.011949217149775981,
+          "demo_pd_minus_obs": -0.00142699665371826
+        },
+        "AGE_BAND=30-39": {
+          "base_pd_minus_obs": 0.0016976054645994332,
+          "demo_pd_minus_obs": 0.00295425122784565
+        },
+        "AGE_BAND=40-49": {
+          "base_pd_minus_obs": -0.0007466114187975881,
+          "demo_pd_minus_obs": 0.011579604061339871
+        },
+        "AGE_BAND=50+": {
+          "base_pd_minus_obs": -0.008761939353449044,
+          "demo_pd_minus_obs": 0.010989153309424182
+        }
+      }
+    }
+  ]
+}

@@ -75,5 +75,5 @@ markers = [
 filterwarnings = [
   "ignore::DeprecationWarning:streamlit.*",
   # starlette's TestClient (used by fastapi.testclient) still accepts httpx; tests only.
-  "ignore:Using `httpx` with `starlette.testclient` is deprecated:DeprecationWarning",
+  "ignore:Using .httpx. with .starlette.testclient. is deprecated",
 ]

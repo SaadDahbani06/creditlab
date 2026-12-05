@@ -1,0 +1,13 @@
+{
+  "status": "post-hoc exploratory (decision D27): describes frozen models or protocol variability; selects nothing; the test split was already inspected in v1 and is not independent",
+  "policy_b_validation_share": 0.5791666666666667,
+  "rankings": {
+    "xgboost_pd": "XGBoost PD (selected model)",
+    "logistic_pd": "Logistic regression PD",
+    "repayment_rule": "Repayment-history rule",
+    "utilization_rule": "Utilization rule",
+    "pay0_limit_rule": "PAY_0 then credit limit",
+    "random": "Random retention (reference)"
+  },
+  "exchangeability_note": "Policy B's cutoff targets an observed validation bad rate. Validation and test are random splits of the same period and the model is calibrated to this sample, so the test bad rate is expected to be close to the target. This confirms that calibration transfers between exchangeable splits; it is not evidence of decision value."
+}

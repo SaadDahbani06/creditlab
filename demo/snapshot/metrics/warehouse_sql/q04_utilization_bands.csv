@@ -1,0 +1,7 @@
+utilization_band,accounts,observed_default_rate,median_utilization
+a. credit balance (< 0),345,0.1826,-0.001
+b. 0-10%,6436,0.1885,0.011
+c. 10-50%,3838,0.1936,0.273
+d. 50-90%,3739,0.2736,0.719
+e. 90-100%,2377,0.2373,0.962
+f. over limit (> 100%),1265,0.2972,1.024

@@ -65,12 +65,16 @@ if d.require(src, ["metrics/stresslab/lab_scenarios.csv"], "The loss distributio
                     width=(e[1] - e[0]), hovertemplate="%{x:.1f}M: %{y:.2%}<extra></extra>")
         fig.add_bar(x=mid[tail], y=dens[tail], marker_color=d.RED, name="Worst 1% (ES region)",
                     width=(e[1] - e[0]), hovertemplate="%{x:.1f}M: %{y:.2%}<extra></extra>")
-        for v, lab_, dash in ((r["expected_loss"], "EL", "dot"), (r["var"], "VaR 99%", "solid"),
-                              (r["es"], "ES 99%", "dash")):
-            fig.add_vline(x=v / 1e6, line={"color": d.INK, "dash": dash, "width": 1.2},
-                          annotation_text=f"{lab_} {v / 1e6:.1f}M", annotation_position="top")
-        fig.update_layout(barmode="overlay", bargap=0)
-        fig.update_xaxes(title="Hypothetical one-month loss (NTD millions)")
+        for i, (v, lab_, dash) in enumerate(((r["expected_loss"], "EL", "dot"), (r["var"], "VaR 99%", "solid"),
+                                             (r["es"], "ES 99%", "dash"))):
+            fig.add_vline(x=v / 1e6, line={"color": d.INK, "dash": dash, "width": 1.2})
+            fig.add_annotation(x=v / 1e6, y=0.97 - 0.1 * i, yref="paper", text=f"{lab_} {v / 1e6:.1f}M",
+                               showarrow=False, xanchor="left", xshift=5, bgcolor="rgba(255,255,255,0.9)",
+                               font={"size": 11, "color": d.INK})
+        nz = [np.nonzero(np.asarray(h[k]))[0].max() for k in ("baseline", "independent_defaults")]
+        fig.update_layout(barmode="overlay", bargap=0,
+                          legend={"orientation": "h", "y": -0.22, "yanchor": "top", "x": 0})
+        fig.update_xaxes(title="Hypothetical one-month loss (NTD millions)", range=[0, e[max(nz) + 2] * 1.02])
         fig.update_yaxes(title="Share of simulated months", tickformat=".1%")
         d.chart(fig, "Simulated loss distribution, test portfolio (20,000 months)", 380)
         c1, c2 = st.columns([3, 2], gap="large")
@@ -81,7 +85,7 @@ if d.require(src, ["metrics/stresslab/lab_scenarios.csv"], "The loss distributio
             fig.add_scatter(x=e[1:], y=np.maximum(1 - np.cumsum(ck / ck.sum()), 1e-5), mode="lines",
                             name=nm, line={"color": col, "width": 2})
         fig.update_yaxes(type="log", title="P(loss > x)", tickformat=".0%")
-        fig.update_xaxes(title="Loss threshold x (NTD millions)")
+        fig.update_xaxes(title="Loss threshold x (NTD millions)", range=[0, e[max(nz) + 2] * 1.02])
         d.chart(fig, "Loss exceedance probability", 330, container=c1)
         with c2:
             d.table(["", "Independent", "Correlated"], [

@@ -32,7 +32,9 @@ if d.require(src, ["metrics/stresslab/uncertainty_sources.csv"], "The uncertaint
                     hovertemplate="%{y}<br>%{customdata[0]:.1f}M to %{customdata[1]:.1f}M<extra></extra>")
     ref = float(us.reference_var_99.iloc[0]) / 1e6
     fig.add_vline(x=ref, line={"color": d.INK, "dash": "dot", "width": 1},
-                  annotation_text=f"baseline {ref:.1f}M", annotation_position="top")
+                  annotation_text=f"baseline {ref:.1f}M", annotation_position="bottom right",
+                  annotation_font={"size": 11, "color": d.INK})
+    fig.update_layout(legend={"orientation": "h", "y": -0.2, "yanchor": "top", "x": 0})
     fig.update_xaxes(title="99% VaR range (NTD millions, hypothetical)")
     d.chart(fig, "Range of the 99% VaR attributable to each source (baseline ρ = 0.04, LGD 0.60)", 420)
     pdw = us.loc[us.source.str.startswith("PD estimation"), "width"].iloc[0]

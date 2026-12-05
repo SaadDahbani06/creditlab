@@ -1,0 +1,10 @@
+check_name,value
+dim_account rows,30000.0
+fact_account_performance rows,30000.0
+accounts missing performance,0.0
+test accounts,6000.0
+exposure rows,6000.0
+primary predictions on test,6000.0
+max |pd_exposure - pd_prediction|,0.0
+total expected loss (NTD),69914948.15353885
+max |EL - PD x LGD x EAD|,0.0

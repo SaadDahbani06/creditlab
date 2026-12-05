@@ -79,7 +79,7 @@ else:
                           help="Share of the undrawn limit drawn before default, on top of the CCF.")
         c4, c5, c6 = st.columns(3, gap="large")
         conf = c4.selectbox("Confidence level", CONFIDENCE_LEVELS, index=2, format_func=lambda a: f"{a:.1%}")
-        paths = c5.selectbox("Simulated months", [5_000, 10_000, 20_000], index=1)
+        paths = c5.selectbox("Simulated months", [5_000, 10_000, 20_000], index=1, format_func=lambda n: f"{n:,}")
         seed = c6.number_input("Random seed", min_value=0, max_value=2**31 - 1, value=20051001, step=1)
         go_ = st.form_submit_button("Run simulation", type="primary")
     if go_ or "lab_last" in st.session_state:

@@ -1,0 +1,19 @@
+{
+  "status": "HYPOTHETICAL: LGD, EAD, CCF, cure and correlation are assumptions, not estimates",
+  "portfolio": "test split, primary model PDs",
+  "n_sims": 20000,
+  "seed": 4029956862,
+  "factor_sampling": "stratified",
+  "scenarios": [
+    "baseline",
+    "independent_defaults",
+    "mild_adverse",
+    "severe_adverse",
+    "higher_dependence",
+    "higher_lgd",
+    "higher_utilization",
+    "partial_cure"
+  ],
+  "precomputed": true,
+  "note": "Precomputed by `creditlab stresslab`; the site labels these as precomputed."
+}

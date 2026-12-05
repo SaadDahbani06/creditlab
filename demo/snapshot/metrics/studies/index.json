@@ -1,0 +1,11 @@
+{
+  "status": "post-hoc exploratory (decision D27): describes frozen models or protocol variability; selects nothing; the test split was already inspected in v1 and is not independent",
+  "timings_seconds": {
+    "diagnostics": 0.3,
+    "subgroups": 5.4,
+    "demographics": 10.4,
+    "retention": 8.0,
+    "explanations": 27.5,
+    "split_variability": 6.7
+  }
+}

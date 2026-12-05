@@ -155,6 +155,7 @@ h3 {{ font-size: 1.15rem !important; font-weight: 600 !important; margin-top: 1.
   .cl-table td .ci {{ display: block; margin-left: 0; }}
   h1 {{ font-size: 2rem !important; }}
 }}
+[data-testid^="stBaseButton-primary"] p, [data-testid^="stBaseButton-primary"] {{ color: #FFFFFF !important; }}
 .cl-footer {{ font-family: var(--sans); font-size: .78rem; color: var(--ink-3);
              border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; }}
 </style>
