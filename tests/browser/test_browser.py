@@ -142,7 +142,7 @@ def test_csv_download(server, browser):
         with page.expect_download(timeout=30_000) as dl:
             page.get_by_role("button", name="Download CSV").first.click()
         path = dl.value.path()
-        text = open(path).read()
+        text = path.read_text()
         assert text.splitlines()[0].startswith("pd_band") and len(text.splitlines()) > 2
     finally:
         ctx.close()
