@@ -1,6 +1,6 @@
 {
-  "created_utc": "2026-12-05T18:03:53+00:00",
-  "git_commit": "9b1378c3a601cb14db6a432462a11e0835362afa",
+  "created_utc": "2026-12-05T18:19:30+00:00",
+  "git_commit": "0cdc85495311703de8850565d73e6437fc926b0a",
   "git_dirty": false,
   "config_fingerprint": "510d6602501e53b1",
   "seed": 20051001,
@@ -63,7 +63,7 @@
     "metrics/studies/diagnostics_summary.csv": "7eb7f912e3a1a8a4fb7c0c3853244feada05fd070154ba29e49e081f816b1d50",
     "metrics/studies/gains.csv": "7e7693b1194a65138d6882e07d5a2f3d802d04fad1fbd322beb294587dc51ee6",
     "metrics/studies/index.json": "8639bf5c06326e611546a5e0d93470a7fa81172a49c21b0ae3c11cb5c9bb4d17",
-    "metrics/studies/portfolio_cube.csv": "3ea73f350159bceae26e22d7fc538a9dde1c22f535575709514649b165d447ea",
+    "metrics/studies/portfolio_cube.csv": "51e8f30d4ee6606d3d7718a812686cd681d286d7267d1cc134539829fcd2c91d",
     "metrics/studies/portfolio_distributions.csv": "32be73cc5dd81b296bf4ff88bbf62d0b6f96b659765af1c3111c24f7082b2201",
     "metrics/studies/retention_curves.csv": "4e4567fc243a12b2b9b5d9362b619d11a8e045051a6c2a6e3366330d97214a20",
     "metrics/studies/retention_meta.json": "98bbc5a2e515ba2f2f4f266f35a67394339ceb552d528aea698ac7a10251b5c3",
