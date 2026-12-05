@@ -1,7 +1,7 @@
 """Excel and Power BI reports reconcile with the Python results.
 
-The Excel formulas are evaluated with pycel (an independent formula engine), so the test checks the
-formulas themselves rather than cached values. The Power BI expected measures are recomputed with
+The Excel formulas are evaluated by tests/xlsx_formula.py, a small evaluator that parses the formula
+text openpyxl wrote (the workbook has no cached values), so the test checks the formulas themselves. The Power BI expected measures are recomputed with
 DuckDB SQL over the exported CSVs, independently of the pandas code that wrote them.
 """
 
@@ -13,26 +13,13 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 import pytest
+from xlsx_formula import FormulaWorkbook
 
 from creditlab.app_data import get_source
 from creditlab.reporting.excel_report import build_workbook
 from creditlab.reporting.powerbi import TABLES, build_powerbi
 
-pycel = pytest.importorskip("pycel")
-from pycel import ExcelCompiler  # noqa: E402
-from pycel.excelwrapper import ExcelOpxWrapper  # noqa: E402
-
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def _defined_names(self):
-    """openpyxl >= 3.1 stores workbook names in a dict; pycel 1.0b30 expects the old list API."""
-    if self.workbook is not None and self._defined_names is None:
-        self._defined_names = {
-            name: [(alias, sheet) for sheet, alias in dn.destinations if sheet in self.workbook]
-            for name, dn in self.workbook.defined_names.items()
-        }
-    return self._defined_names
 
 
 @pytest.fixture(scope="module", params=["research", "demo"])
@@ -54,9 +41,16 @@ def workbook(src, tmp_path_factory):
 
 
 @pytest.fixture()
-def xl(workbook, monkeypatch):
-    monkeypatch.setattr(ExcelOpxWrapper, "defined_names", property(_defined_names))
-    return ExcelCompiler(filename=str(workbook[0]))
+def xl(workbook):
+    return FormulaWorkbook(workbook[0])
+
+
+def test_every_formula_cell_evaluates(xl):
+    cells = xl.formula_cells()
+    assert len(cells) >= 100
+    for c in cells:
+        v = xl.evaluate(c)
+        assert v == "" or isinstance(v, float | int), (c, v)
 
 
 def test_summary_formulas_match_python(xl, workbook):
@@ -98,8 +92,6 @@ def test_assumption_inputs_drive_expected_loss(xl):
 
 def test_ccf_input_is_linear_in_undrawn_component(xl, src):
     cube = src.csv("metrics/studies/portfolio_cube.csv")
-    xl.evaluate("Summary!B9")  # place the named input cells in pycel's cell map
-    xl.evaluate("Summary!B8")
     for ccf in (0.0, 1.0):
         xl.set_value("Assumptions!B6", ccf)
         want = 0.6 * (cube["pd_drawn_sum"].sum() + ccf * cube["pd_undrawn_sum"].sum())
@@ -206,3 +198,32 @@ def test_power_query_scripts_cover_every_table():
     for t in TABLES:
         text = (ROOT / "powerbi" / "powerquery" / f"{t}.pq").read_text()
         assert "DataFolder" in text and f"{t}.csv" in text
+
+
+def test_formula_evaluator_on_known_cases(tmp_path):
+    """The evaluator itself: precedence, unary minus, blanks, names, cross-sheet refs, SUM and lazy IF."""
+    from openpyxl import Workbook
+    from openpyxl.workbook.defined_name import DefinedName
+
+    wb = Workbook()
+    a = wb.active
+    a.title = "A"
+    b = wb.create_sheet("B")
+    b["A1"], b["A2"] = 4, 0
+    wb.defined_names["RATE"] = DefinedName("RATE", attr_text="B!$A$1")
+    cases = {"A1": ("=1+2*3", 7), "A2": ("=-(2)-3", -5), "A3": ("=(1+2)*3/4", 2.25), "A4": ("=RATE*B!A1", 16),
+             "A5": ("=SUM(B!A1:A3)", 4), "A6": ('=IF(B!A2=0,"",1/B!A2)', ""), "A7": ("=IF(RATE>3,1,0)", 1),
+             "A8": ("=A1-A$2", 12), "A9": ("=B!A3+1", 1)}
+    for cell, (f, _) in cases.items():
+        a[cell] = f
+    path = tmp_path / "known.xlsx"
+    wb.save(path)
+    xl = FormulaWorkbook(path)
+    for cell, (_, want) in cases.items():
+        assert xl.evaluate(f"A!{cell}") == want, cell
+    xl.set_value("B!A1", 5)
+    assert xl.evaluate("A!A4") == 25
+    a["A10"] = "=ROUND(1.5,0)"
+    wb.save(path)
+    with pytest.raises(NotImplementedError):
+        FormulaWorkbook(path).evaluate("A!A10")
