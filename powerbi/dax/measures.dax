@@ -1,0 +1,92 @@
+// CreditLab DAX measures. Create them in a measures table named "_Measures".
+// Every money measure is HYPOTHETICAL (assumed LGD and EAD); PDs are model estimates.
+// Expected values for each measure, by filter context, are in powerbi/expected_measures.csv and are
+// reconciled with DuckDB and Python in tests/test_reports.py.
+
+// ---------------------------------------------------------------- portfolio
+Account Count =
+SUM ( FactPortfolioCell[accounts] )
+
+Observed Defaults =
+SUM ( FactPortfolioCell[observed_defaults] )
+
+Observed Default Rate =
+DIVIDE ( [Observed Defaults], [Account Count] )
+
+Average PD =
+DIVIDE ( SUM ( FactPortfolioCell[pd_sum] ), [Account Count] )
+
+Predicted minus Observed =
+[Average PD] - [Observed Default Rate]
+
+Total EAD (Hypothetical) =
+SUM ( FactPortfolioCell[ead_ntd] )
+
+// Sum of PD x EAD over accounts divided by total EAD (not the average of cell PDs).
+Exposure-Weighted PD =
+DIVIDE ( SUM ( FactPortfolioCell[pd_ead_sum] ), [Total EAD (Hypothetical)] )
+
+Expected Loss (Hypothetical) =
+SUM ( FactPortfolioCell[expected_loss_ntd] )
+
+EL Share of Portfolio =
+DIVIDE (
+    [Expected Loss (Hypothetical)],
+    CALCULATE ( [Expected Loss (Hypothetical)], REMOVEFILTERS ( FactPortfolioCell ), REMOVEFILTERS ( DimRiskBand ) )
+)
+
+Top Band EL Concentration =
+VAR TopBand = CALCULATE ( MAX ( DimRiskBand[risk_band_id] ), REMOVEFILTERS ( DimRiskBand ) )
+RETURN
+    DIVIDE (
+        CALCULATE ( [Expected Loss (Hypothetical)], REMOVEFILTERS ( DimRiskBand ), DimRiskBand[risk_band_id] = TopBand ),
+        CALCULATE ( [Expected Loss (Hypothetical)], REMOVEFILTERS ( DimRiskBand ) )
+    )
+
+// What-if parameters "LGD Parameter" (0.10..1.00, default 0.60) and "CCF Parameter"
+// (0..1, default 0.50) must be created first (Modeling > New parameter > Numeric range).
+// EL is linear in LGD and CCF, so it is exact from the exposure components.
+Expected Loss at Selected LGD =
+VAR lgd = SELECTEDVALUE ( 'LGD Parameter'[LGD Parameter], 0.60 )
+VAR ccf = SELECTEDVALUE ( 'CCF Parameter'[CCF Parameter], 0.50 )
+RETURN
+    lgd * ( SUM ( FactPortfolioCell[pd_drawn_sum] ) + ccf * SUM ( FactPortfolioCell[pd_undrawn_sum] ) )
+
+// ---------------------------------------------------------------- scenarios
+Scenario VaR 99 =
+SUM ( FactScenarioResult[var_99] )
+
+Scenario Expected Loss =
+SUM ( FactScenarioResult[expected_loss] )
+
+Baseline VaR 99 =
+CALCULATE ( [Scenario VaR 99], REMOVEFILTERS ( DimScenario ), DimScenario[scenario_id] = "baseline" )
+
+VaR Change vs Baseline =
+[Scenario VaR 99] - [Baseline VaR 99]
+
+VaR % Change vs Baseline =
+DIVIDE ( [VaR Change vs Baseline], [Baseline VaR 99] )
+
+ES Contribution Share =
+DIVIDE (
+    SUM ( FactSegmentRisk[es_99_contribution_ntd] ),
+    CALCULATE ( SUM ( FactSegmentRisk[es_99_contribution_ntd] ), REMOVEFILTERS ( DimRiskBand ) )
+)
+
+// ---------------------------------------------------------------- model monitoring
+// Use with a single model selected (slicer on DimModel); returns blank otherwise.
+Test ROC-AUC =
+IF (
+    HASONEVALUE ( DimModel[model_id] ),
+    CALCULATE ( SUM ( FactModelMetric[value] ), FactModelMetric[metric] = "roc_auc", FactModelMetric[split] = "test" )
+)
+
+// Expected calibration error over test deciles: sum of n x |observed - predicted| / total n.
+Decile Calibration Error =
+VAR TestDeciles = FILTER ( FactDecile, FactDecile[split] = "test" )
+RETURN
+    DIVIDE (
+        SUMX ( TestDeciles, FactDecile[n] * ABS ( FactDecile[observed_default_rate] - FactDecile[mean_pd] ) ),
+        SUMX ( TestDeciles, FactDecile[n] )
+    )

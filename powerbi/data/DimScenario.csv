@@ -1,0 +1,9 @@
+scenario_id,sort_order,description,odds_multiplier,lgd,rho,ccf,drawn_increase,cure_rate
+baseline,1,"Frozen PDs, LGD 0.60, CCF 0.50, rho 0.04",1,0.6,0.04,0.5,0,0
+independent_defaults,2,As baseline with independent defaults (rho 0),1,0.6,0,0.5,0,0
+mild_adverse,3,Default odds x1.5,1.5,0.6,0.04,0.5,0,0
+severe_adverse,4,Default odds x2.5 and LGD 0.75,2.5,0.75,0.04,0.5,0,0
+higher_dependence,5,Asset correlation 0.12,1,0.6,0.12,0.5,0,0
+higher_lgd,6,LGD 0.80,1,0.8,0.04,0.5,0,0
+higher_utilization,7,25% of undrawn limit drawn before default,1,0.6,0.04,0.5,0.25,0
+partial_cure,8,Half of missed-payment events cure with no loss,1,0.6,0.04,0.5,0,0.5

@@ -1,5 +1,5 @@
 # Pinned test/audit tools verified on 2026-12-05 (on top of requirements-lock.txt and
-# requirements-api.txt): API test client, dependency audit, browser tests.
+# requirements-api.txt): API test client, dependency audit, browser tests, Excel formula checks.
 CacheControl==0.15.0
 boolean.py==5.0
 cyclonedx-python-lib==11.14.0
@@ -21,3 +21,6 @@ rich==15.0.0
 sortedcontainers==2.4.0
 tomli==2.5.0
 tomli_w==1.2.0
+pycel==1.0b30
+networkx==2.6.3
+ruamel.yaml==0.19.1

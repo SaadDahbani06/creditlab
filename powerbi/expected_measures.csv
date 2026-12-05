@@ -1,0 +1,96 @@
+measure,filter_context,expected_value
+Account Count,all,6000
+Observed Default Rate,all,0.221166666666667
+Average PD,all,0.221486382805432
+Total EAD (Hypothetical),all,644350267.5
+Exposure-Weighted PD,all,0.180840948574964
+Expected Loss (Hypothetical),all,69914948.1535389
+EL Share of Portfolio,all,1
+Account Count,DimRiskBand[risk_band_id]=1,298
+Observed Default Rate,DimRiskBand[risk_band_id]=1,0.0335570469798658
+Average PD,DimRiskBand[risk_band_id]=1,0.0442410967994056
+Total EAD (Hypothetical),DimRiskBand[risk_band_id]=1,58569081
+Exposure-Weighted PD,DimRiskBand[risk_band_id]=1,0.0440903026428076
+Expected Loss (Hypothetical),DimRiskBand[risk_band_id]=1,1549397.10408067
+EL Share of Portfolio,DimRiskBand[risk_band_id]=1,0.0221611707510398
+Account Count,DimRiskBand[risk_band_id]=2,1423
+Observed Default Rate,DimRiskBand[risk_band_id]=2,0.0597329585382994
+Average PD,DimRiskBand[risk_band_id]=2,0.073612739536872
+Total EAD (Hypothetical),DimRiskBand[risk_band_id]=2,204538412
+Exposure-Weighted PD,DimRiskBand[risk_band_id]=2,0.072094651029906
+Expected Loss (Hypothetical),DimRiskBand[risk_band_id]=2,8847675.26121068
+EL Share of Portfolio,DimRiskBand[risk_band_id]=2,0.126549121395048
+Account Count,DimRiskBand[risk_band_id]=3,2167
+Observed Default Rate,DimRiskBand[risk_band_id]=3,0.150438394093216
+Average PD,DimRiskBand[risk_band_id]=3,0.144513586471584
+Total EAD (Hypothetical),DimRiskBand[risk_band_id]=3,218963882
+Exposure-Weighted PD,DimRiskBand[risk_band_id]=3,0.141066357723694
+Expected Loss (Hypothetical),DimRiskBand[risk_band_id]=3,18533062.3840684
+EL Share of Portfolio,DimRiskBand[risk_band_id]=3,0.265080113388174
+Account Count,DimRiskBand[risk_band_id]=4,969
+Observed Default Rate,DimRiskBand[risk_band_id]=4,0.262125902992776
+Average PD,DimRiskBand[risk_band_id]=4,0.254624537393159
+Total EAD (Hypothetical),DimRiskBand[risk_band_id]=4,76444489
+Exposure-Weighted PD,DimRiskBand[risk_band_id]=4,0.255886139670074
+Expected Loss (Hypothetical),DimRiskBand[risk_band_id]=4,11736651.1135569
+EL Share of Portfolio,DimRiskBand[risk_band_id]=4,0.167870411457393
+Account Count,DimRiskBand[risk_band_id]=5,451
+Observed Default Rate,DimRiskBand[risk_band_id]=5,0.394678492239468
+Average PD,DimRiskBand[risk_band_id]=5,0.412737737341625
+Total EAD (Hypothetical),DimRiskBand[risk_band_id]=5,33289381.5
+Exposure-Weighted PD,DimRiskBand[risk_band_id]=5,0.419577751098378
+Expected Loss (Hypothetical),DimRiskBand[risk_band_id]=5,8380490.29513557
+EL Share of Portfolio,DimRiskBand[risk_band_id]=5,0.119866931414028
+Account Count,DimRiskBand[risk_band_id]=6,692
+Observed Default Rate,DimRiskBand[risk_band_id]=6,0.684971098265896
+Average PD,DimRiskBand[risk_band_id]=6,0.671888270905252
+Total EAD (Hypothetical),DimRiskBand[risk_band_id]=6,52545022
+Exposure-Weighted PD,DimRiskBand[risk_band_id]=6,0.66189815898852
+Expected Loss (Hypothetical),DimRiskBand[risk_band_id]=6,20867671.9954868
+EL Share of Portfolio,DimRiskBand[risk_band_id]=6,0.298472251594318
+Top Band EL Concentration,all,0.298472251594318
+Expected Loss at Selected LGD,"LGD=0.45, CCF=0.50",52436211.1151542
+Scenario VaR 99,DimScenario[scenario_id]=baseline,114621890.7
+VaR Change vs Baseline,DimScenario[scenario_id]=baseline,0
+VaR % Change vs Baseline,DimScenario[scenario_id]=baseline,0
+Scenario Expected Loss,DimScenario[scenario_id]=baseline,69914948.1535389
+ES Contribution Share,"DimScenario[scenario_id]=baseline, DimRiskBand[risk_band_id]=1",0.0334222029177284
+Scenario VaR 99,DimScenario[scenario_id]=independent_defaults,74813516.4
+VaR Change vs Baseline,DimScenario[scenario_id]=independent_defaults,-39808374.3
+VaR % Change vs Baseline,DimScenario[scenario_id]=independent_defaults,-0.347301672105466
+Scenario Expected Loss,DimScenario[scenario_id]=independent_defaults,69914948.1535389
+ES Contribution Share,"DimScenario[scenario_id]=independent_defaults, DimRiskBand[risk_band_id]=1",0.024846355437517
+Scenario VaR 99,DimScenario[scenario_id]=mild_adverse,141196070.1
+VaR Change vs Baseline,DimScenario[scenario_id]=mild_adverse,26574179.4
+VaR % Change vs Baseline,DimScenario[scenario_id]=mild_adverse,0.23184209611018
+Scenario Expected Loss,DimScenario[scenario_id]=mild_adverse,90357348.4781351
+ES Contribution Share,"DimScenario[scenario_id]=mild_adverse, DimRiskBand[risk_band_id]=1",0.0369158184129026
+Scenario VaR 99,DimScenario[scenario_id]=severe_adverse,224516156.25
+VaR Change vs Baseline,DimScenario[scenario_id]=severe_adverse,109894265.55
+VaR % Change vs Baseline,DimScenario[scenario_id]=severe_adverse,0.958754605066028
+Scenario Expected Loss,DimScenario[scenario_id]=severe_adverse,151931581.878182
+ES Contribution Share,"DimScenario[scenario_id]=severe_adverse, DimRiskBand[risk_band_id]=1",0.0430039674445054
+Scenario VaR 99,DimScenario[scenario_id]=higher_dependence,155559396.3
+VaR Change vs Baseline,DimScenario[scenario_id]=higher_dependence,40937505.6
+VaR % Change vs Baseline,DimScenario[scenario_id]=higher_dependence,0.35715259406378
+Scenario Expected Loss,DimScenario[scenario_id]=higher_dependence,69914948.1535389
+ES Contribution Share,"DimScenario[scenario_id]=higher_dependence, DimRiskBand[risk_band_id]=1",0.0420261562942007
+Scenario VaR 99,DimScenario[scenario_id]=higher_lgd,152829187.6
+VaR Change vs Baseline,DimScenario[scenario_id]=higher_lgd,38207296.9
+VaR % Change vs Baseline,DimScenario[scenario_id]=higher_lgd,0.333333333333333
+Scenario Expected Loss,DimScenario[scenario_id]=higher_lgd,93219930.8713852
+ES Contribution Share,"DimScenario[scenario_id]=higher_lgd, DimRiskBand[risk_band_id]=1",0.0334222029177284
+Scenario VaR 99,DimScenario[scenario_id]=higher_utilization,129192809.55
+VaR Change vs Baseline,DimScenario[scenario_id]=higher_utilization,14570918.85
+VaR % Change vs Baseline,DimScenario[scenario_id]=higher_utilization,0.12712160618722
+Scenario Expected Loss,DimScenario[scenario_id]=higher_utilization,78347893.0542451
+ES Contribution Share,"DimScenario[scenario_id]=higher_utilization, DimRiskBand[risk_band_id]=1",0.0350405076297368
+Scenario VaR 99,DimScenario[scenario_id]=partial_cure,57310945.35
+VaR Change vs Baseline,DimScenario[scenario_id]=partial_cure,-57310945.35
+VaR % Change vs Baseline,DimScenario[scenario_id]=partial_cure,-0.5
+Scenario Expected Loss,DimScenario[scenario_id]=partial_cure,34957474.0767695
+ES Contribution Share,"DimScenario[scenario_id]=partial_cure, DimRiskBand[risk_band_id]=1",0.0334222029177284
+Test ROC-AUC,DimModel[model_id]=xgboost_raw,0.78991258122992
+Decile Calibration Error,"DimModel[model_id]=xgboost_raw, split=test",0.0127254865548263
+Test ROC-AUC,DimModel[model_id]=logistic_raw,0.779938013933399
+Decile Calibration Error,"DimModel[model_id]=logistic_raw, split=test",0.0126572961500274

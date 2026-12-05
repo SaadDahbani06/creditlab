@@ -17,6 +17,7 @@ Stages run in this order (``creditlab all`` runs every stage):
 
 Not part of `all`:
   demo-export  write the small aggregate demo snapshot to demo/snapshot/
+  reports      write the Excel report (reports/) and the Power BI build package (powerbi/)
 """
 
 from __future__ import annotations
@@ -105,6 +106,21 @@ def _demo_export(cfg, args) -> None:
     export_demo(cfg, allow_dirty=args.allow_dirty)
 
 
+def _reports(cfg, args) -> None:
+    from creditlab.app_data import get_source
+    from creditlab.reporting.excel_report import run_excel
+    from creditlab.reporting.powerbi import build_powerbi
+    from creditlab.utils.config import PROJECT_ROOT
+
+    src = get_source(args.source)
+    if src is None:
+        raise SystemExit(f"data source '{args.source}' not available")
+    xlsx = PROJECT_ROOT / "reports" / "creditlab_risk_report.xlsx"
+    run_excel(src, xlsx)
+    info = build_powerbi(src, PROJECT_ROOT / "powerbi")
+    log.info("Excel report -> %s; Power BI exports %s", xlsx, info["tables"])
+
+
 def _report(cfg, args) -> None:
     from creditlab.reporting.generate import run_report
 
@@ -129,6 +145,7 @@ STAGES: dict[str, tuple[Callable, str]] = {
 }
 EXTRA_STAGES: dict[str, tuple[Callable, str]] = {
     "demo-export": (_demo_export, "Write the aggregate demo snapshot to demo/snapshot/"),
+    "reports": (_reports, "Write the Excel report and the Power BI build package"),
 }
 
 
@@ -152,6 +169,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     for name, (_, help_text) in {**STAGES, **EXTRA_STAGES}.items():
         p = add(name, help_text)
+        if name == "reports":
+            p.add_argument("--source", default="auto", choices=["auto", "research", "demo"],
+                           help="Data source for the reports (default: research if present, else demo)")
         if name == "demo-export":
             p.add_argument("--allow-dirty", action="store_true",
                            help="Export even if the git working tree has uncommitted changes")

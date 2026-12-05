@@ -1,0 +1,3 @@
+model_id,family,is_primary
+logistic_raw,logistic,False
+xgboost_raw,xgboost,True

@@ -6,8 +6,8 @@ VENV    := .venv
 BIN     := $(VENV)/bin
 export PATH := $(abspath $(BIN)):$(PATH)
 
-.PHONY: help setup setup-full demo app app-research api test test-fast lint validate reproduce \
-        research-extras warehouse reconcile report browser-test audit clean-fast
+.PHONY: help setup demo app app-research api test test-fast lint validate reproduce \
+        warehouse reconcile report reports browser-test audit clean-fast
 
 help:
 	@echo "make setup        create .venv and install pinned dependencies (dashboard + dev tools)"
@@ -19,6 +19,7 @@ help:
 	@echo "make lint         ruff"
 	@echo "make validate     warehouse build, SQL reconciliation and artifact checks (needs artifacts)"
 	@echo "make reproduce    full research pipeline (download + ~20 minutes on 8 cores)"
+	@echo "make reports      Excel workbook and Power BI build package (research artifacts, else demo snapshot)"
 	@echo "make browser-test Playwright browser tests against a running dashboard (needs Chrome)"
 	@echo "make audit        dependency vulnerability audit (pip-audit)"
 
@@ -27,7 +28,7 @@ $(BIN)/python:
 	$(BIN)/python -m pip install --upgrade pip
 
 setup: $(BIN)/python
-	$(BIN)/pip install -r requirements-lock.txt
+	$(BIN)/pip install -r requirements-lock.txt -r requirements-api.txt -r requirements-dev-extra.txt
 	$(BIN)/pip install --no-deps -e .
 
 demo: $(BIN)/python
@@ -66,6 +67,9 @@ reproduce:
 
 report:
 	$(BIN)/creditlab report
+
+reports:
+	$(BIN)/creditlab reports --source auto
 
 browser-test:
 	$(BIN)/pytest -q -m browser tests/browser

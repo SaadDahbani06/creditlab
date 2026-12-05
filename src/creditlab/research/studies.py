@@ -171,10 +171,16 @@ def portfolio(cfg: Config, out) -> None:
     df["limit_band"] = pd.cut(df["LIMIT_BAL"], [0, 50_000, 150_000, 300_000, np.inf], right=False,
                               labels=["< 50k", "50k-150k", "150k-300k", ">= 300k"]).astype(str)
     keys = ["pd_band", "sep_status", "utilization_band", "limit_band"]
+    # Exposure components: EAD = drawn + CCF x undrawn, so EL = LGD (1 - cure) (sum PD x drawn +
+    # CCF x sum PD x undrawn) is linear in the assumptions and can be recomputed from these sums.
+    df["drawn"] = np.maximum(df["BILL_AMT1"].astype(float), 0.0)
+    df["undrawn"] = np.maximum(df["LIMIT_BAL"].astype(float) - df["drawn"], 0.0)
+    df["pd_drawn"], df["pd_undrawn"], df["pd_ead"] = df["pd"] * df["drawn"], df["pd"] * df["undrawn"], df["pd"] * df["ead"]
     cube = df.groupby(keys, observed=True).agg(
         accounts=("ID", "size"), observed_defaults=("DEFAULT_NEXT_MONTH", "sum"), pd_sum=("pd", "sum"),
         ead_ntd=("ead", "sum"), expected_loss_ntd=("el", "sum"), limit_ntd=("LIMIT_BAL", "sum"),
-        drawn_ntd=("BILL_AMT1", lambda b: float(np.maximum(b, 0).sum()))).reset_index()
+        drawn_ntd=("drawn", "sum"), undrawn_ntd=("undrawn", "sum"), pd_drawn_sum=("pd_drawn", "sum"),
+        pd_undrawn_sum=("pd_undrawn", "sum"), pd_ead_sum=("pd_ead", "sum")).reset_index()
     cube.to_csv(out / "portfolio_cube.csv", index=False)
     dist = []
     for col, edges in (("UTIL_1", np.linspace(-0.2, 1.4, 33)), ("pd", np.linspace(0, 1, 41)),
