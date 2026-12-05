@@ -36,8 +36,10 @@ demo/snapshot.tmp/
 .vscode/
 .idea/
 
-# Personal, non-research files (never commit)
+# Local, non-research files (never commit)
 local/
 *.private.md
-docs/RESUME_RECOMMENDATIONS.md
+creditlab-private/
+.env
+.env.*
 *.docx

@@ -36,9 +36,9 @@ RUN pip install --no-deps -e . \
 
 USER creditlab
 EXPOSE 8501 8000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD python -c "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)" || exit 1
-
 COPY --chown=creditlab:creditlab docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY --chown=creditlab:creditlab docker/healthcheck.py /usr/local/bin/healthcheck.py
+HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=3 \
+  CMD ["python", "/usr/local/bin/healthcheck.py"]
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["dashboard"]

@@ -16,6 +16,7 @@ Commands are run from the project root with the project virtual environment acti
 | 8 | Research report & release | VERIFIED |
 | 9 | Research extension: PD estimation uncertainty (post-hoc) | VERIFIED |
 | 10 | Research site redesign (4 read-only pages) | VERIFIED |
+| 11 | v2 upgrade (validation studies, risk engine, warehouse, dashboard, reports, API, delivery) | see `docs/UPGRADE_STATUS.md` |
 
 ---
 
@@ -120,7 +121,7 @@ functions. Missing artifacts produce setup instructions (tested), and the dashbo
 
 ## Milestone 8 — Research report & release
 README, DATA_DICTIONARY, MATHEMATICS, MODEL_CARD, ASSUMPTIONS, LIMITATIONS, RESEARCH_REPORT (23
-generated tables), DECISIONS and PRESENTATION (demo script, resume bullets). Nothing has been
+generated tables), DECISIONS and a demo script (since replaced by the v2 product tour). Nothing has been
 committed or published; git is initialised locally only.
 
 ## Milestone 9 — Research extension: PD estimation uncertainty (2026-11-20, post-hoc)
@@ -145,3 +146,9 @@ committed or published; git is initialised locally only.
 | Missing artifacts show setup text | `tests/test_app.py` | passes |
 | Visual check | headless Chrome screenshots at 1440 px and 390 px | layout problems found and fixed (clipped chart titles, overflowing table, stray markers) |
 | Full suite and lint | `pytest && ruff check .` | 133 passed; all checks passed |
+
+## Milestone 11 — v2 upgrade (2026-12-05)
+
+Tracked item by item in `docs/UPGRADE_STATUS.md`, with the check that verified each item. Audit of
+the starting point: `docs/UPGRADE_AUDIT.md`. Results: `docs/VALIDATION_REPORT.md`. Remediation of
+the independent review: `docs/MODEL_VALIDATION.md`.

@@ -17,15 +17,15 @@ named in the last column. Nothing is pushed or merged without the owner's approv
 | 3a | Star-schema warehouse, atomic publish, read-only readers (M5, D28) | Done | `tests/test_warehouse.py` incl. forced-failure test |
 | 3b | Analytical SQL + Python reconciliation | Done | `creditlab reconcile`: 37/37 checks |
 | 4a | Stress lab engine, Euler ES contributions, variance decomposition | Done | contributions sum to ES within 2e-7 NTD; bivariate-normal closed form test |
-| 4b | Uncertainty-sources comparison artifact and chart | In progress | |
-| 5 | Dashboard (8 views) | Not started | |
-| 6a | Power BI build package + HTML preview | Not started | |
-| 6b | Excel report | Not started | |
-| 7a | FastAPI | Code written | tests pending |
-| 7b | Docker | Written, not built | Docker not installed locally; CI job builds it |
+| 4b | Uncertainty-sources comparison artifact and chart | Done | `stresslab/uncertainty_sources.csv`; Uncertainty page chart; browser screenshot |
+| 5 | Dashboard (8 views) | Done | `tests/test_app.py` (research and demo modes, filters, live run, no-source message); browser tests |
+| 6a | Power BI build package + HTML preview | Done (no .pbix) | `tests/test_reports.py`: every expected measure recomputed with DuckDB SQL; keys and orphans checked; demo-built data byte-identical |
+| 6b | Excel report | Done | `tests/test_reports.py`: every formula cell evaluated by an independent evaluator; LGD, cure and CCF inputs drive EL exactly |
+| 7a | FastAPI | Done | `tests/test_api.py` (8 routes, validation, LGD linearity under CRN) |
+| 7b | Docker | Written, not built | Docker not installed locally; health check script verified against a running API; CI job builds the image |
 | 7c | CI, Dependabot | Written | not executed (needs a push) |
-| 7d | Dependency audit | Not started | |
-| 8 | Browser tests, screenshots | Not started | |
-| 9 | README, product tour, docs consolidation | Not started | |
+| 7d | Dependency audit | Done | pip-audit 2026-12-05: no known vulnerabilities in the three requirement files after removing pycel (CVE-2024-53924) |
+| 8 | Browser tests, screenshots | Done | `tests/browser/test_browser.py` (Playwright, Chrome); screenshots in `artifacts/browser/` |
+| 9 | README, product tour, docs consolidation | In progress | docs written: ARCHITECTURE, DATA, METHODS, MODEL_VALIDATION, VALIDATION_REPORT, DEPLOY, API, SECURITY |
 | 10 | Private materials (outside repo) | Not started | `~/creditlab-private/` |
 | 11 | Final audit, privacy audit | Not started | |

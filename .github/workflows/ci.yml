@@ -35,14 +35,14 @@ jobs:
         run: ruff check .
       - name: Unit tests (synthetic fixtures, no dataset)
         run: pytest -q -m "not needs_data and not needs_artifacts and not slow and not browser"
-      - name: Demo snapshot integrity, dashboard and API on the snapshot
-        run: pytest -q tests/test_demo.py tests/test_api.py tests/test_app.py
+      - name: Demo snapshot integrity; dashboard, API and reports on the snapshot
+        run: pytest -q tests/test_demo.py tests/test_api.py tests/test_app.py tests/test_reports.py
         env:
           CREDITLAB_DATA: demo
       - name: Fast pipeline smoke run (downloads the public UCI dataset, writes artifacts/_fast)
         run: creditlab all --config configs/fast.yaml
       - name: Dependency vulnerability audit
-        run: pip-audit -r requirements-lock.txt -r requirements-api.txt --desc off
+        run: pip-audit -r requirements-lock.txt -r requirements-api.txt -r requirements-dev-extra.txt --desc off
 
   browser:
     runs-on: ubuntu-latest

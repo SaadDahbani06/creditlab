@@ -128,7 +128,8 @@ comparisons are mostly implied by the assumptions (`docs/INDEPENDENT_REVIEW.md` 
 
 ## D23. Personal notes kept out of the repository (2026-11-20; wording revised 2026-12-05)
 Personal, non-research notes are stored outside the project folder, and their file patterns are
-listed in `.gitignore`. Earlier personal material was removed from `docs/PRESENTATION.md`.
+listed in `.gitignore`. `docs/PRESENTATION.md`, a first-person talk script, was removed in v2; the
+README walkthrough and the product tour replace it.
 
 ## D24. Published to GitHub (2026-11-20)
 The repository was published at https://github.com/SaadDahbani06/creditlab, superseding D1's

@@ -241,3 +241,84 @@ Policy B's cutoff is the largest PD threshold whose retained *validation* accoun
 default rate at or below a hypothetical risk-appetite target. Policy D draws random cohorts of the
 same size, which isolates the model's ranking value from the effect of simply retaining fewer
 accounts.
+
+---
+
+# v2 additions
+
+## 11. Credit-scoring diagnostics (`models/diagnostics.py`)
+
+**Kolmogorov–Smirnov.** With $F_1$ and $F_0$ the empirical CDFs of the score among defaulters and
+non-defaulters, $\mathrm{KS}=\max_t |F_1(t)-F_0(t)|$. It is computed twice, from the ROC curve
+($\max(\mathrm{TPR}-\mathrm{FPR})$) and from the two distributions; a test checks they agree.
+
+**Calibration intercept with the slope fixed at 1** solves
+$\sum_i \big(y_i-\sigma(a+\operatorname{logit}p_i)\big)=0$ for $a$ (Brent's method). $a>0$ means
+the PDs are too low on average.
+
+**Brier decomposition (Murphy)** over quantile bins $b$ of $p$, with weight $w_b$, mean PD
+$\bar p_b$, observed rate $\bar y_b$ and base rate $\bar y$:
+$\mathrm{Brier}\approx\underbrace{\sum_b w_b(\bar p_b-\bar y_b)^2}_{\text{reliability}}-\underbrace{\sum_b w_b(\bar y_b-\bar y)^2}_{\text{resolution}}+\underbrace{\bar y(1-\bar y)}_{\text{uncertainty}}$;
+the binning residual is reported.
+
+**Wilson interval** for $k$ events in $n$: $\dfrac{\hat p+\frac{z^2}{2n}\pm z\sqrt{\frac{\hat p(1-\hat p)}{n}+\frac{z^2}{4n^2}}}{1+\frac{z^2}{n}}$.
+
+## 12. Matched retention with ties (`decisions/retention.py`)
+
+Keep the lowest-risk share $q$ of $n$ accounts, $k=qn$. Sort by score; group equal scores. If
+the boundary group $j$ has $n_j$ accounts and $d_j$ defaults and $k-N_{<j}$ of its members must be
+kept, every random tie-break keeps each member with probability $(k-N_{<j})/n_j$, so the expected
+number of retained defaults is exactly
+
+$$E[D_q]=D_{<j}+\frac{k-N_{<j}}{n_j}\,d_j .$$
+
+Rules with heavy ties (repayment status, utilization bands) are therefore compared fairly with
+continuous PDs, without simulation. A test checks the formula against brute-force enumeration.
+
+## 13. Stratified factor sampling (`risk/simulation.py::factor_draws`)
+
+Plain sampling draws $F_s\sim N(0,1)$. Stratified sampling draws one factor per equal-probability
+stratum: $F_s=\Phi^{-1}\!\big((\pi_s+U_s)/S\big)$ with $\pi$ a random permutation of
+$0,\dots,S-1$ and $U_s\sim U(0,1)$. Each $F_s$ is still standard normal, but the factor sample
+covers the tails evenly. Because the loss is dominated by the systematic factor (98.5% of the
+variance at $\rho=0.04$), this removes most of the tail error: at 10,000 paths the VaR 99 RMSE
+falls from 0.90M to 0.30M NTD at $\rho=0.04$ and from 2.06M to 0.63M at $\rho=0.12$.
+
+## 14. Semi-analytic loss distribution (`risk/simulation.py::one_factor_loss_quantiles`)
+
+Given $F$, defaults are independent with $p_i(F)=\Phi\!\big((\Phi^{-1}(p_i)-\sqrt\rho F)/\sqrt{1-\rho}\big)$.
+With loss weights $w_i$, $m(F)=\sum_i w_ip_i(F)$ and $v(F)=\sum_i w_i^2p_i(F)(1-p_i(F))$. For thousands
+of accounts $L\mid F$ is close to normal, so
+
+$$P(L\le x)=E_F\big[\Phi\big((x-m(F))/\sqrt{v(F)}\big)\big],$$
+
+evaluated by quadrature on 4,001 points of $F\in[-8,8]$. VaR is the root of $P(L\le x)=\alpha$, and
+$\mathrm{ES}_\alpha=\mathrm{VaR}+E[(L-\mathrm{VaR})^+]/(1-\alpha)$ uses the normal closed form
+$E[(X-q)^+]=s\,\varphi(z)+(m-q)\,\bar\Phi(z)$, $z=(q-m)/s$. There is no simulation noise, so it is
+the reference for the Monte Carlo engine. The normal approximation slightly understates right
+skew at $\rho=0$.
+
+## 15. Euler ES contributions (`risk/contributions.py`)
+
+For segment losses $G_{sj}$ with total $L_s=\sum_j G_{sj}$, define path weights
+$\omega_s=1/(S(1-\alpha))$ if $L_s>\mathrm{VaR}$, a shared fraction of the remaining mass for paths
+with $L_s=\mathrm{VaR}$ (Acerbi–Tasche tie correction), and 0 otherwise. Then
+$\mathrm{ES}_\alpha=\sum_s\omega_sL_s$ and the contribution of segment $j$ is
+$C_j=\sum_s\omega_sG_{sj}$, which sums exactly to ES. The tests check additivity and compare with a
+bivariate-normal case where $E[X\mid X+Y>q]$ has a closed form.
+
+## 16. Variance decomposition
+
+By the law of total variance, $\operatorname{Var}L=\operatorname{Var}_F\,m(F)+E_F\,v(F)$: systematic
+(factor-driven) plus idiosyncratic. Correlation leaves $E[L]$ unchanged and moves almost all
+variance into the systematic part (0% systematic at $\rho=0$; 96.9% at 0.02; 98.5% at 0.04).
+
+## 17. Stress-lab exposure and loss
+
+For account $i$ with drawn balance $B_i=\max(\text{BILL\_AMT1}_i,0)$, undrawn limit
+$U_i=\max(\text{LIMIT\_BAL}_i-B_i,0)$, utilization shock $u$, CCF $c$, LGD
+$\ell$ and cure share $\kappa$:
+
+$$\mathrm{EAD}_i=B_i+(u+c(1-u))\,U_i,\qquad \text{loss}_i=\ell(1-\kappa)\,\mathrm{EAD}_i\,\mathbb 1\{\text{default}_i\},$$
+
+and stressed PDs follow §7: $p_i'=mp_i/(1-p_i+mp_i)$.
